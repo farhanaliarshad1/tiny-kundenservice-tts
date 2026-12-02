@@ -11,8 +11,8 @@
 ## Current Status Overview
 - [x] **Pre-Flight:** Directory skeleton created & hardened `CLAUDE.md` locked (`DONE`)
 - [x] **Session 0 (WINDOWS):** Upstream recon (`tiny-voca` + `apptor-tiny-tts`) & 30-sentence baseline (`DONE`)
-- [ ] **Session 1 (WINDOWS):** Warm FastAPI backend, DE normalizer & Playwright-verified comparison UI (`READY`)
-- [ ] **Session 2 (WINDOWS / COLAB):** 4,500-clip German customer-service dataset + Whisper WER filter (`LOCKED until Session 1 passes`)
+- [x] **Session 1 (WINDOWS):** Warm FastAPI backend, DE normalizer & Playwright-verified comparison UI (`DONE`)
+- [ ] **Session 2 (WINDOWS / COLAB):** 4,500-clip German customer-service dataset + Whisper WER filter (`READY`)
 - [ ] **Session 3 (WSL2_UBUNTU):** RTX 4060 8 GB two-stage training + ONNX export `<25 MB` (`LOCKED until Session 2 passes`)
 - [ ] **Session 4 (WINDOWS):** Single-core & 4-core CPU benchmarks, `hard_cases.csv` WER & `README.md` (`LOCKED until Session 3 passes`)
 
@@ -36,7 +36,7 @@
 
 ## Session 1 — FastAPI Backend, Persistent Phonemizer & Comparison UI
 - **Environment:** `WINDOWS` (Native PowerShell `.venv`) + Playwright MCP
-- **Status:** `READY`
+- **Status:** `DONE`
 - **Plan Mode Required:** YES (`Shift+Tab` twice before editing files)
 - **Tasks:**
   1. Implement `backend/phonemizer_worker.py` with German customer-service text normalization (numbers, currencies, times, dates, phone digits, ticket codes) and long-lived `espeak-ng` subprocess pipe (zero per-request spawn, GPL-3.0 boundary).
@@ -45,16 +45,16 @@
   4. Build `frontend/index.html` dark-mode comparison UI with Web Audio API `AnalyserNode` RMS mouth animation.
   5. Verify UI via Playwright screenshots at `1440x900` and `390x844` (idle + speaking states).
 - **Hard Exit Gate:**
-  - [ ] `curl -I` confirms all 4 `X-*` telemetry headers return real measured values.
-  - [ ] Playwright screenshots at `1440x900` and `390x844` inspected with zero layout overflow.
-  - [ ] `SESSIONS.md` updated (`Session 1 -> [x] DONE`, `Session 2 -> READY`).
-  - [ ] Git commit created (`feat(m1): warm-loaded FastAPI backend and verified comparison UI`).
+  - [x] `curl -I` confirms all 4 `X-*` telemetry headers return real measured values. (The TTS routes are POST-only, so `curl -I` (HEAD) returns 405; headers were checked with `curl -s -D - -X POST`.)
+  - [x] Playwright screenshots at `1440x900` and `390x844` inspected with zero layout overflow.
+  - [x] `SESSIONS.md` updated (`Session 1 -> [x] DONE`, `Session 2 -> READY`).
+  - [x] Git commit created (`feat(m1): warm-loaded FastAPI backend and verified comparison UI`).
 
 ---
 
 ## Session 2 — German Customer-Service Text & Teacher Audio Pipeline
 - **Environment:** `WINDOWS` (or Colab/Kaggle fallback if teacher model >8 GB VRAM)
-- **Status:** `LOCKED`
+- **Status:** `READY`
 - **Tasks:**
   1. Implement `scripts/01_generate_text.py` generating:
      - `data/raw/hard_cases.csv` (100 strict held-out edge-case sentences, zero overlap with train/val).
@@ -116,7 +116,39 @@
   - Housekeeping: `git init` (repo created this session); tracker renamed `Sessions.md` → `SESSIONS.md` and heredoc wrapper lines removed; `.gitignore` BOM removed (it stopped `.venv/` from matching).
   - Not verified: manual listening pass; Whisper large-v3-turbo.
   - Note for Session 1: backend, frontend and screenshots from earlier work already exist and are included in this commit, but Session 1's exit gate has **not** been re-run yet.
-- **Session 1:** _Pending_
+- **Session 1 (2026-12-02): DONE.**
+  - **eSpeak boundary (task 1, the one unmet item):** eSpeak NG used to load inside the server process. It now runs in a separate long-lived child process (`backend/espeak_server.py`, JSON lines over stdin/stdout). `PhonemizerWorker` is the pipe client with the same API, plus `close()` and one automatic restart if the child dies.
+    - Measured: child startup 0.38 s, 0.92 ms per pipe call.
+    - `/api/health` reports `espeak_in_server_process: false`.
+    - Same child PID and `spawn_count` 1 after about 18 requests.
+    - The child exits when the server stops, including after a hard kill.
+    - Pipe output is identical to in-process eSpeak on the test texts.
+  - **Startup:** engines ready in 15.2 s (threads=4). Most of it is the Piper package import in the server; the eSpeak child loads Piper's eSpeak bridge without running Piper's slow `__init__`.
+  - **Telemetry** (one 2-sentence text, 4 threads; RTF = audio ms ÷ inference ms):
+
+    | Endpoint | Voice | Inference | RTF | Size |
+    |---|---|---:|---:|---:|
+    | baseline | male (thorsten-medium) | 687 ms | 12.2x | 63.2 MB |
+    | baseline | female (kerstin-low) | 389 ms | 23.3x | 63.1 MB |
+    | tiny | male, no Vocos | 141 ms | 54.5x | 21.4 MB |
+    | tiny | male, Vocos | 281 ms | 27.3x | 38.0 MB |
+    | tiny | female, no Vocos | 163 ms | 55.2x | 21.4 MB |
+    | tiny | female, Vocos | 322 ms | 27.9x | 38.0 MB |
+
+    - Every response: all 4 headers present; WAV length = `X-Audio-Duration-Ms`; size = `stat()` of the loaded files; CORS `Access-Control-Expose-Headers` lists all 4.
+    - Empty text, whitespace-only text, 401 characters and an unknown voice each return 422; 400 characters returns 200. `/api/presets` returns 6.
+  - **Fix:** the Tiny size with Vocos showed 38.1 MB (two files rounded separately) instead of the measured 38.0 MB; it is now rounded once.
+  - **UI:** `scripts/screenshot_ui.py` against :8001 for both models, at 1440×900 and 390×844, idle and speaking: zero overflow, zero console errors, screenshots inspected.
+    - The mouth follows RMS: sampled height 2.5–14.5 (mean 7.7–8.1), open in 28–29 of 40 samples.
+    - The script now waits for an open mouth before the speaking shot (the first shots happened to catch a pause).
+    - No frontend change was needed.
+  - **Port note:** verification ran on port 8001. Port 8000 is still held by an older uvicorn from this project (PID 5680, started 17:26, old in-process-eSpeak code), which I was not permitted to stop.
+  - **Tests:** `python -m unittest tests.test_normalize_de` passes (39 hard cases).
+  - **Open (not in Session 1's task list):**
+    - CLAUDE.md §5A.4 latency tricks: sentence streaming and cached fixed phrases.
+    - `README.md` and `DATA_SOURCES.md`.
+    - Piper logs "Missing phoneme from id map" for a combining cedilla (U+0327) that eSpeak emits for German; it is the same with in-process eSpeak, so it predates this session, and it affects only the baseline.
+  - **Not verified:** no manual listening in this session; the Playwright MCP tool is not connected, so the Python Playwright script was used.
 - **Session 2:** _Pending_
 - **Session 3:** _Pending_
 - **Session 4:** _Pending_

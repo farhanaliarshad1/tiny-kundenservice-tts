@@ -54,7 +54,10 @@ def main() -> int:
             page.click(f'.card[data-model="{args.model}"] [data-play]')
             try:
                 page.wait_for_selector(f'.card[data-model="{args.model}"][data-speaking="true"]', timeout=20000)
-                page.wait_for_timeout(900)
+                # Shoot while the RMS-driven mouth is visibly open (closed rx/ry is 15/2.5).
+                page.wait_for_function(
+                    f"parseFloat(document.querySelector('.card[data-model=\"{args.model}\"] .mouth')"
+                    ".getAttribute('ry')) > 7", timeout=10000, polling=50)
                 page.screenshot(path=str(out / f"{name}_speaking.png"), full_page=True)
             except Exception as exc:  # noqa: BLE001
                 problems.append(f"{name}: speaking state not reached ({exc.__class__.__name__})")

@@ -7,15 +7,21 @@ Two building blocks used by both TTS engines:
   ticket / order / customer numbers (read digit by digit), phone numbers and
   common abbreviations.
 
-* ``PhonemizerWorker`` initializes espeak-ng exactly once (in-process via
-  Piper's ``espeakbridge`` extension, no subprocesses) and serializes access
-  with a lock, because espeak-ng keeps global state and is not thread-safe.
-  Create it in the FastAPI lifespan hook, never inside a request (§4A.1).
+* ``PhonemizerWorker`` starts eSpeak NG exactly once as a **separate, long-lived
+  process** (``backend/espeak_server.py``) and talks to it over a stdin/stdout
+  pipe. eSpeak NG is GPL-3.0, so it is never loaded into the server process
+  (CLAUDE.md §5A.2). Access is serialized with a lock. Create the worker in the
+  FastAPI lifespan hook, never inside a request (§5A.1).
 """
 
 from __future__ import annotations
 
+import json
+import logging
+import os
 import re
+import subprocess
+import sys
 import threading
 import unicodedata
 from pathlib import Path
@@ -313,29 +319,97 @@ def normalize_de(text: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Persistent espeak-ng worker
+# Persistent espeak-ng worker (separate process)
 # ---------------------------------------------------------------------------
 
 
 def _default_espeak_data_dir() -> Path:
-    import piper  # bundled espeak-ng data ships with piper-tts
+    import importlib.util  # locate piper-tts's bundled espeak-ng data without importing piper (slow)
 
-    return Path(piper.__file__).parent / "espeak-ng-data"
+    spec = importlib.util.find_spec("piper")
+    if spec is None or not spec.submodule_search_locations:
+        raise FileNotFoundError("piper-tts is not installed; it ships the espeak-ng data")
+    return Path(list(spec.submodule_search_locations)[0]) / "espeak-ng-data"
+
+
+_LOGGER = logging.getLogger(__name__)
+_SERVER_SCRIPT = Path(__file__).with_name("espeak_server.py")
 
 
 class PhonemizerWorker:
-    """Warm, in-process espeak-ng phonemizer. Initialize once, reuse forever."""
+    """Client for one long-lived eSpeak NG child process. Start once, reuse forever.
+
+    Requests go over a pipe, one JSON line each way. If the child dies, it is
+    restarted once on the next call; there is never a spawn per request.
+    """
 
     def __init__(self, voice: str = "de", espeak_data_dir: Optional[Union[str, Path]] = None):
-        from piper.phonemize_espeak import EspeakPhonemizer
-
         self.voice = voice
         self.espeak_data_dir = Path(espeak_data_dir) if espeak_data_dir else _default_espeak_data_dir()
         self._lock = threading.Lock()
-        self._espeak = EspeakPhonemizer(self.espeak_data_dir)
+        self._proc: Optional[subprocess.Popen] = None
+        self._next_id = 0
+        self.spawn_count = 0
+        self._start()
         # Warm-up: loads the German dictionary into memory before the first request.
         self.phonemize("Guten Tag, willkommen beim Kundenservice.")
 
+    # -- process management ------------------------------------------------
+    def _start(self) -> None:
+        flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+        self._proc = subprocess.Popen(
+            [sys.executable, "-u", str(_SERVER_SCRIPT), "--data-dir", str(self.espeak_data_dir)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=None,
+            text=True, encoding="ascii", bufsize=1, creationflags=flags,
+        )
+        self.spawn_count += 1
+        ready = self._read_reply()
+        if not ready.get("ready"):
+            raise RuntimeError(f"eSpeak process did not start: {ready}")
+        _LOGGER.info("eSpeak NG phonemizer process started (pid %s)", self._proc.pid)
+
+    def _read_reply(self) -> dict:
+        assert self._proc is not None and self._proc.stdout is not None
+        while True:
+            line = self._proc.stdout.readline()
+            if not line:
+                raise RuntimeError("eSpeak process closed its output")
+            line = line.strip()
+            if line.startswith("{"):
+                return json.loads(line)
+
+    @property
+    def pid(self) -> Optional[int]:
+        return self._proc.pid if self._proc is not None else None
+
+    @property
+    def alive(self) -> bool:
+        return self._proc is not None and self._proc.poll() is None
+
+    def close(self) -> None:
+        proc, self._proc = self._proc, None
+        if proc is None:
+            return
+        try:
+            if proc.stdin:
+                proc.stdin.close()  # child exits on EOF
+            proc.wait(timeout=3)
+        except Exception:  # noqa: BLE001
+            proc.kill()
+            proc.wait(timeout=3)
+
+    def _request(self, payload: dict) -> dict:
+        self._next_id += 1
+        payload["id"] = self._next_id
+        assert self._proc is not None and self._proc.stdin is not None
+        self._proc.stdin.write(json.dumps(payload, ensure_ascii=True) + "\n")
+        self._proc.stdin.flush()
+        reply = self._read_reply()
+        if reply.get("id") != payload["id"]:
+            raise RuntimeError(f"eSpeak reply out of order: {reply.get('id')} != {payload['id']}")
+        return reply
+
+    # -- public API ----------------------------------------------------------
     def phonemize(
         self,
         text: str,
@@ -343,9 +417,24 @@ class PhonemizerWorker:
         voice: Optional[str] = None,
     ) -> list[list[str]]:
         """Already-normalized text -> IPA phoneme codepoints grouped by sentence."""
+        payload = {
+            "text": text,
+            "voice": voice or self.voice,
+            "vowel_clusters": [list(c) for c in vowel_clusters] if vowel_clusters else None,
+        }
         with self._lock:
-            sentences = self._espeak.phonemize(voice or self.voice, text, vowel_clusters=vowel_clusters)
-        return [s for s in sentences if s]
+            try:
+                if not self.alive:
+                    raise RuntimeError("eSpeak process is not running")
+                reply = self._request(dict(payload))
+            except (RuntimeError, OSError, ValueError) as exc:
+                _LOGGER.warning("eSpeak process failed (%s); restarting it once", exc)
+                self.close()
+                self._start()
+                reply = self._request(dict(payload))
+        if not reply.get("ok"):
+            raise RuntimeError(f"eSpeak error: {reply.get('error')}")
+        return [s for s in reply["sentences"] if s]
 
     def normalize_and_phonemize(
         self, text: str, vowel_clusters: Optional[Set[Tuple[str, ...]]] = None

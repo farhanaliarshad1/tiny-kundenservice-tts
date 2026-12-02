@@ -94,8 +94,9 @@ def to_wav_bytes(audio: np.ndarray, sample_rate: int) -> bytes:
     return buf.getvalue()
 
 
-def file_size_mb(*paths: Path) -> float:
-    return round(sum(p.stat().st_size for p in paths if p.exists()) / 1e6, 1)  # decimal MB
+def file_size_mb(*paths: Path, ndigits: Optional[int] = 1) -> float:
+    mb = sum(p.stat().st_size for p in paths if p.exists()) / 1e6  # decimal MB
+    return round(mb, ndigits) if ndigits is not None else mb
 
 
 def _peak_normalize(audio: np.ndarray, peak: float = 0.95) -> np.ndarray:
@@ -297,8 +298,8 @@ class TinyKundenserviceEngine:
             self.kernels = speak.vocos_kernels()
         self.vocos_default = vocos_default and self.vocos is not None
 
-        self._tts_mb = file_size_mb(self.model_path)
-        self._vocos_mb = file_size_mb(self.vocos_path) if self.vocos_path else 0.0
+        self._tts_mb = file_size_mb(self.model_path, ndigits=None)  # exact; rounded once in size_mb
+        self._vocos_mb = file_size_mb(self.vocos_path, ndigits=None) if self.vocos_path else 0.0
         self.frontend_size_mb = file_size_mb(self.g2p_path)
         _LOGGER.info("Loaded Tiny engine (%s): %s %.1f MB, Vocos %.1f MB, G2P %.1f MB",
                      self.mode, self.model_path.name, self._tts_mb, self._vocos_mb, self.frontend_size_mb)

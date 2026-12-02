@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -53,7 +54,7 @@ PRESETS = [
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Warm-load the phonemizer and both engines once (CLAUDE.md §4A.1)."""
+    """Warm-load the phonemizer process and both engines once (CLAUDE.md §5A.1)."""
     t0 = time.perf_counter()
     configure_threads(NUM_THREADS)
     phonemizer = PhonemizerWorker()
@@ -65,6 +66,7 @@ async def lifespan(app: FastAPI):
     _LOGGER.info("Engines ready in %.1f s (threads=%d)", time.perf_counter() - t0, NUM_THREADS)
     yield
     app.state.engines.clear()
+    phonemizer.close()
 
 
 app = FastAPI(title="Tiny-Kundenservice DE", version="0.1.0", lifespan=lifespan)
@@ -104,6 +106,13 @@ def health(request: Request) -> dict:
     return {
         "status": "ok",
         "threads": NUM_THREADS,
+        "phonemizer": {
+            "pid": request.app.state.phonemizer.pid,
+            "alive": request.app.state.phonemizer.alive,
+            "spawn_count": request.app.state.phonemizer.spawn_count,
+            # GPL-3.0 boundary (CLAUDE.md §5A.2): eSpeak must never be loaded into this process.
+            "espeak_in_server_process": "piper.espeakbridge" in sys.modules,
+        },
         "engines": {
             name: {
                 "display_name": e.display_name,
