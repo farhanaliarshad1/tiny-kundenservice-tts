@@ -1,0 +1,6 @@
+﻿# Milestone 1 runtime (Python 3.11 venv). Pinned to the versions verified on this machine.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+piper-tts==1.8.0
+onnxruntime==1.32.0
+numpy==2.4.6

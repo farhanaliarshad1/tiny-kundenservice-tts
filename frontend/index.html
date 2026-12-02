@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="de" class="bg-ink-900">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiny-Kundenservice DE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: { 900: "#0f1115", 800: "#181b20", 700: "#1f232a", 600: "#2a2f37", 500: "#3a404a" },
+          paper: { DEFAULT: "#ecebe6", muted: "#a3a8b0", faint: "#6f757e" },
+          piper: { DEFAULT: "#89a8c9", ink: "#a9c3de" },
+          tiny: { DEFAULT: "#b55933", ink: "#e48a62" },
+        },
+        fontFamily: {
+          sans: ["Inter", "Segoe UI", "system-ui", "sans-serif"],
+          mono: ["JetBrains Mono", "Cascadia Code", "Consolas", "monospace"],
+        },
+      },
+    },
+  };
+</script>
+<style>
+  body { -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .eye { transform-box: fill-box; transform-origin: center; transition: transform 90ms ease; }
+  .blink .eye { transform: scaleY(0.12); }
+  .card[data-speaking="true"][data-model="baseline"] { border-color: rgb(137 168 201 / .55); box-shadow: 0 0 0 4px rgb(137 168 201 / .08), 0 20px 50px -20px rgb(137 168 201 / .25); }
+  .card[data-speaking="true"][data-model="tiny"] { border-color: rgb(181 89 51 / .65); box-shadow: 0 0 0 4px rgb(181 89 51 / .10), 0 20px 50px -20px rgb(181 89 51 / .30); }
+  .eq i { display: block; width: 6px; height: 3px; border-radius: 3px; background: #2a2f37; transition: background-color .2s; }
+  .card[data-speaking="true"][data-model="baseline"] .eq i { background: #89a8c9; }
+  .card[data-speaking="true"][data-model="tiny"] .eq i { background: #b55933; }
+  .spinner { width: 14px; height: 14px; border: 2px solid #6f757e; border-top-color: #ecebe6; border-radius: 9999px; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .eye, .card, .eq i { transition: none !important; }
+    .spinner { animation-duration: 2s; }
+  }
+</style>
+</head>
+<body class="min-h-screen bg-ink-900 font-sans text-[15px] leading-relaxed text-paper">
+<div class="mx-auto max-w-5xl px-4 pb-14 pt-5 sm:px-6 sm:pt-8">
+
+  <!-- Top bar -->
+  <header class="mb-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 sm:mb-14">
+    <div class="min-w-0">
+      <h1 class="text-[17px] font-semibold tracking-tight">Tiny-Kundenservice DE</h1>
+      <p id="status" class="tabular mt-0.5 text-[13px] text-paper-muted" aria-live="polite">Männlich · Satz 1 von 6</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2.5">
+      <div class="inline-flex rounded-full border border-ink-600 bg-ink-800 p-1" role="group" aria-label="Stimme">
+        <button type="button" data-voice="male" aria-pressed="true"
+          class="voice-btn rounded-full px-3.5 py-1.5 text-[13px] font-medium text-paper-muted transition hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-piper aria-pressed:bg-ink-700 aria-pressed:text-paper aria-pressed:shadow-[0_0_0_1px_#2a2f37]">Männlich</button>
+        <button type="button" data-voice="female" aria-pressed="false"
+          class="voice-btn rounded-full px-3.5 py-1.5 text-[13px] font-medium text-paper-muted transition hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-piper aria-pressed:bg-ink-700 aria-pressed:text-paper aria-pressed:shadow-[0_0_0_1px_#2a2f37]">Weiblich</button>
+      </div>
+      <div class="inline-flex items-center rounded-full border border-ink-600 bg-ink-800 p-1">
+        <button type="button" id="prev" aria-label="Vorheriger Satz"
+          class="grid h-8 w-8 place-items-center rounded-full text-paper-muted transition hover:bg-ink-700 hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-piper">
+          <svg viewBox="0 0 16 16" class="h-4 w-4" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <span id="counter" class="tabular min-w-[3.25rem] text-center text-[13px] text-paper-muted">1 / 6</span>
+        <button type="button" id="next" aria-label="Nächster Satz"
+          class="grid h-8 w-8 place-items-center rounded-full text-paper-muted transition hover:bg-ink-700 hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-piper">
+          <svg viewBox="0 0 16 16" class="h-4 w-4" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Center stage -->
+  <section class="mb-10 text-center sm:mb-12">
+    <blockquote id="quote"
+      class="mx-auto flex min-h-[5.5rem] max-w-3xl items-center justify-center text-balance text-[22px] font-medium leading-snug tracking-tight sm:min-h-[7.5rem] sm:text-[30px]">…</blockquote>
+    <p id="spoken" class="mx-auto mt-3 min-h-[1.25rem] max-w-2xl text-[13px] leading-snug text-paper-faint"></p>
+
+    <div class="mx-auto mt-7 flex max-w-2xl flex-col gap-2.5 sm:flex-row">
+      <div class="relative flex-1">
+        <label for="custom" class="sr-only">Eigener Text</label>
+        <textarea id="custom" rows="1" maxlength="400" placeholder="Eigenen Kundenservice-Text eingeben..."
+          class="block h-12 w-full resize-none rounded-xl border border-ink-600 bg-ink-800 py-3 pl-4 pr-16 text-sm leading-6 text-paper placeholder:text-paper-faint transition focus:border-ink-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-piper/60"></textarea>
+        <span id="charcount" class="tabular pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[11px] text-paper-faint">0/400</span>
+      </div>
+      <button type="button" id="playBoth"
+        class="inline-flex h-12 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-paper px-5 text-sm font-semibold text-ink-900 transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-piper disabled:cursor-default disabled:opacity-50">
+        <svg viewBox="0 0 14 14" class="h-3.5 w-3.5" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>
+        Beide vergleichen
+      </button>
+    </div>
+  </section>
+
+  <!-- Avatar cards -->
+  <section class="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
+    <!-- template is cloned twice by JS -->
+  </section>
+
+  <p class="mt-8 text-center text-[12.5px] leading-relaxed text-paper-faint">
+    <span class="whitespace-nowrap"><code class="font-mono text-paper-muted">POST /api/tts/baseline</code></span> ·
+    <span class="whitespace-nowrap"><code class="font-mono text-paper-muted">POST /api/tts/tiny</code></span>
+    <span class="hidden sm:inline">· Pfeiltasten ← → wechseln den Satz · Enter spielt beide</span>
+  </p>
+</div>
+
+<template id="card-tpl">
+  <article class="card flex flex-col items-center rounded-[20px] border border-ink-600 bg-ink-800 px-5 pb-5 pt-7 transition-[border-color,box-shadow] duration-300 sm:px-6" data-speaking="false">
+    <svg class="avatar h-[120px] w-[120px] sm:h-[132px] sm:w-[132px]" viewBox="0 0 120 120" aria-hidden="true">
+      <rect x="2" y="2" width="116" height="116" rx="32" data-face/>
+      <rect x="2" y="2" width="116" height="58" rx="32" fill="#fff" opacity=".06"/>
+      <ellipse cx="29" cy="72" rx="9" ry="5" fill="#fff" opacity=".16"/>
+      <ellipse cx="91" cy="72" rx="9" ry="5" fill="#fff" opacity=".16"/>
+      <ellipse class="eye" cx="42" cy="51" rx="6" ry="8" fill="#14171c"/>
+      <ellipse class="eye" cx="78" cy="51" rx="6" ry="8" fill="#14171c"/>
+      <ellipse class="mouth" cx="60" cy="83" rx="15" ry="2.5" fill="#14171c"/>
+    </svg>
+
+    <h2 class="mt-5 text-[17px] font-semibold tracking-tight" data-title></h2>
+    <p class="tabular mt-0.5 text-[13px] text-paper-muted" data-sub></p>
+    <div class="mt-3 flex min-h-[28px] flex-wrap items-center justify-center gap-2" data-meta>
+      <span class="hidden rounded-full bg-tiny/15 px-2.5 py-1 text-[11.5px] font-semibold leading-none tracking-wide text-tiny-ink" data-badge>Upstream-Modell · nicht nachtrainiert</span>
+      <button type="button" role="switch" aria-checked="true" data-vocos
+        class="group hidden items-center gap-2 rounded-full border border-ink-600 bg-ink-700 py-1 pl-1 pr-2.5 text-[11.5px] font-semibold leading-none text-paper-muted transition hover:border-ink-500 hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tiny">
+        <span class="relative h-4 w-7 rounded-full bg-ink-500 transition group-aria-checked:bg-tiny">
+          <span class="absolute left-0.5 top-0.5 h-3 w-3 rounded-full bg-paper transition-transform group-aria-checked:translate-x-3"></span>
+        </span>
+        Vocos-Filter
+      </button>
+    </div>
+
+    <div class="eq mt-5 flex h-11 w-full max-w-[240px] items-end justify-center gap-[4px]" aria-hidden="true"></div>
+
+    <button type="button" data-play
+      class="mt-4 inline-flex items-center gap-2 rounded-full border border-ink-600 bg-ink-700 px-5 py-2 text-sm font-semibold transition hover:border-ink-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-60">
+      <svg viewBox="0 0 14 14" class="h-3.5 w-3.5" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>
+      <span>Abspielen</span>
+    </button>
+
+    <dl class="mt-6 grid w-full grid-cols-2 gap-y-4 border-t border-ink-600 pt-5 text-center sm:grid-cols-4">
+      <div><dd class="tabular font-mono text-[17px] font-semibold" data-accent data-ms>–</dd><dt class="text-[11.5px] text-paper-faint">ms Synthese</dt></div>
+      <div><dd class="tabular font-mono text-[17px] font-semibold" data-accent data-rtf>–</dd><dt class="text-[11.5px] text-paper-faint">x Echtzeit</dt></div>
+      <div><dd class="tabular font-mono text-[17px] font-semibold" data-dur>–</dd><dt class="text-[11.5px] text-paper-faint">s Audio</dt></div>
+      <div><dd class="tabular font-mono text-[17px] font-semibold" data-size>–</dd><dt class="text-[11.5px] text-paper-faint">MB Modell</dt></div>
+    </dl>
+  </article>
+</template>
+
+<div id="toast" role="status"
+  class="pointer-events-none fixed bottom-6 left-1/2 max-w-[calc(100%-2rem)] -translate-x-1/2 translate-y-4 rounded-xl border border-red-400/70 bg-ink-700 px-4 py-2.5 text-[13.5px] opacity-0 transition duration-200"></div>
+
+<script>
+(() => {
+  const BARS = 20;
+  const MAX_CHARS = 400;
+  const MODELS = {
+    baseline: { title: "Piper", face: "#89a8c9", accent: "text-piper-ink", ring: "focus-visible:outline-piper", sub: (name, mb) => `${name} · ${mb} MB` },
+    tiny: { title: "Tiny-Kundenservice DE", face: "#b55933", accent: "text-tiny-ink", ring: "focus-visible:outline-tiny", sub: (name, mb) => `DE-Support · ${mb} MB` },
+  };
+  const state = { presets: [], index: 0, voice: "male", custom: "", health: null, vocos: true };
+  const $ = (s, el = document) => el.querySelector(s);
+  const fmt = (n, d = 0) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  // ---------- Build cards from the template ----------
+  const grid = document.querySelector("section.grid");
+  const tpl = $("#card-tpl");
+  const cards = {};
+  for (const [model, m] of Object.entries(MODELS)) {
+    const node = tpl.content.firstElementChild.cloneNode(true);
+    node.dataset.model = model;
+    $("[data-face]", node).setAttribute("fill", m.face);
+    $("[data-title]", node).textContent = m.title;
+    node.querySelectorAll("[data-accent]").forEach((el) => el.classList.add(m.accent));
+    $("[data-play]", node).classList.add(m.ring);
+    $("[data-play]", node).setAttribute("aria-label", `${m.title} abspielen`);
+    const eq = $(".eq", node);
+    for (let i = 0; i < BARS; i++) eq.appendChild(document.createElement("i"));
+    grid.appendChild(node);
+    cards[model] = node;
+  }
+
+  // ---------- Rendering ----------
+  const currentText = () => state.custom.trim() || state.presets[state.index] || "";
+  const voiceLabel = () => (state.voice === "female" ? "Weiblich" : "Männlich");
+
+  function render() {
+    const total = state.presets.length || 6;
+    $("#status").textContent = state.custom.trim()
+      ? `${voiceLabel()} · Eigener Text`
+      : `${voiceLabel()} · Satz ${state.index + 1} von ${total}`;
+    $("#counter").textContent = `${state.index + 1} / ${total}`;
+    const text = currentText();
+    $("#quote").textContent = text ? `„${text}“` : "…";
+    $("#charcount").textContent = `${state.custom.length}/${MAX_CHARS}`;
+    document.querySelectorAll(".voice-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.voice === state.voice)));
+    renderSubtitles();
+    scheduleNormalize();
+  }
+
+  // Subtitles always come from measured sizes (/api/health, then X-Model-Size-Mb).
+  const measured = { baseline: {}, tiny: {} };
+  const sizeKey = (model) => (model === "tiny" ? `${state.voice}|${state.vocos}` : state.voice);
+  function renderSubtitles() {
+    for (const [model, m] of Object.entries(MODELS)) {
+      const info = state.health?.engines?.[model];
+      const v = info?.voices?.[state.voice];
+      let mb = measured[model][sizeKey(model)];
+      if (mb == null && info) {
+        mb = model === "tiny" && info.vocos_available
+          ? (state.vocos ? info.size_mb_with_vocos : info.size_mb_without_vocos)
+          : v?.size_mb;
+      }
+      const name = (v?.name || "").replace(/^de_DE-/, "");
+      const card = cards[model];
+      const isTiny = model === "tiny";
+      const upstream = isTiny && info?.mode === "upstream";
+      const showVocos = isTiny && !!info?.vocos_available;
+      $("[data-badge]", card).classList.toggle("hidden", !upstream);
+      const sw = $("[data-vocos]", card);
+      sw.classList.toggle("hidden", !showVocos);
+      sw.classList.toggle("inline-flex", showVocos);
+      sw.setAttribute("aria-checked", String(state.vocos));
+      // Keep both cards the same height on desktop; collapse the empty row on mobile.
+      const meta = $("[data-meta]", card);
+      meta.classList.toggle("invisible", !upstream && !showVocos);
+      meta.classList.toggle("max-md:hidden", !upstream && !showVocos);
+      $("[data-sub]", card).textContent = mb == null ? "…" : m.sub(name, fmt(mb, 1));
+    }
+  }
+
+  let normTimer, normSeq = 0;
+  function scheduleNormalize() {
+    clearTimeout(normTimer);
+    normTimer = setTimeout(async () => {
+      const text = currentText(), seq = ++normSeq, el = $("#spoken");
+      if (!text) { el.textContent = ""; return; }
+      try {
+        const r = await fetch(`/api/normalize?text=${encodeURIComponent(text)}`);
+        if (!r.ok || seq !== normSeq) return;
+        const j = await r.json();
+        el.replaceChildren();
+        if (j.normalized !== text) {
+          const b = document.createElement("span");
+          b.className = "font-medium text-paper-muted";
+          b.textContent = "Gesprochen als: ";
+          el.append(b, document.createTextNode(j.normalized));
+        }
+      } catch { /* optional preview */ }
+    }, 250);
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast");
+    t.textContent = msg;
+    t.classList.remove("opacity-0", "translate-y-4");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add("opacity-0", "translate-y-4"), 4000);
+  }
+
+  // ---------- Web Audio ----------
+  let ctx = null, current = null;
+  const ensureCtx = () => {
+    ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  };
+  function stopCurrent() {
+    if (!current) return;
+    try { current.source.onended = null; current.source.stop(); } catch {}
+    cards[current.model].dataset.speaking = "false";
+    current.resolve?.();
+    current = null;
+  }
+  const PLAY_HTML = '<svg viewBox="0 0 14 14" class="h-3.5 w-3.5" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg><span>Abspielen</span>';
+  function setLoading(model, on) {
+    const btn = $("[data-play]", cards[model]);
+    btn.disabled = on;
+    btn.innerHTML = on ? '<span class="spinner"></span><span>Synthetisiere…</span>' : PLAY_HTML;
+  }
+
+  async function synthesize(model) {
+    const text = currentText();
+    if (!text) { toast("Bitte einen Text eingeben."); return null; }
+    setLoading(model, true);
+    try {
+      const res = await fetch(`/api/tts/${model}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(model === "tiny" ? { text, voice: state.voice, vocos: state.vocos } : { text, voice: state.voice }),
+      });
+      if (!res.ok) {
+        let detail = res.statusText;
+        try { const j = await res.json(); detail = typeof j.detail === "string" ? j.detail : "Ungültige Eingabe"; } catch {}
+        throw new Error(detail);
+      }
+      const h = (k) => res.headers.get(k);
+      const card = cards[model];
+      $("[data-ms]", card).textContent = fmt(h("X-Inference-Ms"));
+      $("[data-rtf]", card).textContent = fmt(h("X-Real-Time-Factor"), 1);
+      $("[data-dur]", card).textContent = fmt(Number(h("X-Audio-Duration-Ms")) / 1000, 1);
+      const size = Number(h("X-Model-Size-Mb"));
+      $("[data-size]", card).textContent = size > 0 ? fmt(size, 1) : "–";
+      if (size > 0) { measured[model][sizeKey(model)] = size; renderSubtitles(); }
+      return await res.arrayBuffer();
+    } catch (err) {
+      toast(`Fehler (${MODELS[model].title}): ${err.message}`);
+      return null;
+    } finally {
+      setLoading(model, false);
+    }
+  }
+
+  async function play(model) {
+    const audioCtx = ensureCtx();
+    stopCurrent();
+    const buf = await synthesize(model);
+    if (!buf) return;
+    const audio = await audioCtx.decodeAudioData(buf);
+    stopCurrent();
+    const source = audioCtx.createBufferSource();
+    source.buffer = audio;
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 512;
+    analyser.smoothingTimeConstant = 0.55;
+    source.connect(analyser).connect(audioCtx.destination);
+    return new Promise((resolve) => {
+      current = { source, analyser, model, resolve };
+      cards[model].dataset.speaking = "true";
+      source.onended = () => {
+        if (current?.source === source) { cards[model].dataset.speaking = "false"; current = null; }
+        resolve();
+      };
+      source.start();
+    });
+  }
+
+  // ---------- Animation: mouth (RMS) + equalizer (log-spaced spectrum) ----------
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const timeData = new Uint8Array(512), freqData = new Uint8Array(256);
+  const level = { baseline: 0, tiny: 0 };
+  function frame() {
+    for (const [model, card] of Object.entries(cards)) {
+      const active = current?.model === model;
+      const bars = card.querySelectorAll(".eq i");
+      let rms = 0;
+      if (active) {
+        const an = current.analyser;
+        an.getByteTimeDomainData(timeData);
+        let sum = 0;
+        for (let i = 0; i < an.fftSize; i++) { const v = (timeData[i] - 128) / 128; sum += v * v; }
+        rms = Math.sqrt(sum / an.fftSize);
+        an.getByteFrequencyData(freqData);
+        const binHz = ctx.sampleRate / an.fftSize;
+        for (let b = 0; b < BARS; b++) {
+          const f0 = 80 * (6000 / 80) ** (b / BARS), f1 = 80 * (6000 / 80) ** ((b + 1) / BARS);
+          const i0 = Math.max(1, Math.floor(f0 / binHz)), i1 = Math.max(i0 + 1, Math.ceil(f1 / binHz));
+          let m = 0;
+          for (let i = i0; i < i1 && i < freqData.length; i++) m = Math.max(m, freqData[i]);
+          bars[b].style.height = `${3 + (m / 255) * 41}px`;
+        }
+      } else {
+        bars.forEach((el) => (el.style.height = "3px"));
+      }
+      level[model] += ((active ? rms : 0) - level[model]) * (reduceMotion.matches ? 1 : 0.45);
+      const mouth = card.querySelector(".mouth");
+      mouth.setAttribute("ry", (2.5 + Math.min(12, level[model] * 55)).toFixed(2));
+      mouth.setAttribute("rx", (15 - Math.min(4, level[model] * 14)).toFixed(2));
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  (function blink() {
+    if (!reduceMotion.matches) {
+      for (const card of Object.values(cards)) {
+        const av = card.querySelector(".avatar");
+        setTimeout(() => { av.classList.add("blink"); setTimeout(() => av.classList.remove("blink"), 130); }, Math.random() * 500);
+      }
+    }
+    setTimeout(blink, 2800 + Math.random() * 2600);
+  })();
+
+  // ---------- Events ----------
+  let busy = false;
+  async function guarded(fn) {
+    if (busy) return;
+    busy = true;
+    $("#playBoth").disabled = true;
+    try { await fn(); } finally { busy = false; $("#playBoth").disabled = false; }
+  }
+  for (const [model, card] of Object.entries(cards))
+    $("[data-play]", card).addEventListener("click", () => guarded(() => play(model)));
+  $("#playBoth").addEventListener("click", () => guarded(async () => { await play("baseline"); await play("tiny"); }));
+
+  function step(d) {
+    if (!state.presets.length) return;
+    state.index = (state.index + d + state.presets.length) % state.presets.length;
+    state.custom = "";
+    $("#custom").value = "";
+    render();
+  }
+  $("#prev").addEventListener("click", () => step(-1));
+  $("#next").addEventListener("click", () => step(1));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.tagName === "TEXTAREA") {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#playBoth").click(); }
+      return;
+    }
+    if (e.target.tagName === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+  $("#custom").addEventListener("input", (e) => { state.custom = e.target.value.slice(0, MAX_CHARS); render(); });
+  $("[data-vocos]", cards.tiny).addEventListener("click", () => { state.vocos = !state.vocos; renderSubtitles(); });
+  document.querySelectorAll(".voice-btn").forEach((b) => b.addEventListener("click", () => { state.voice = b.dataset.voice; render(); }));
+
+  // ---------- Init ----------
+  (async () => {
+    try {
+      const [p, h] = await Promise.all([fetch("/api/presets").then((r) => r.json()), fetch("/api/health").then((r) => r.json())]);
+      state.presets = p.presets || [];
+      state.health = h;
+      state.vocos = h?.engines?.tiny?.vocos_default ?? true;
+    } catch {
+      toast("Server nicht erreichbar. Läuft uvicorn auf Port 8000?");
+    }
+    render();
+  })();
+})();
+</script>
+</body>
+</html>

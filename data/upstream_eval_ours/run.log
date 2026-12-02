@@ -1,0 +1,194 @@
+s01 done
+s02 done
+s03 done
+s04 done
+s05 done
+s06 done
+s07 done
+s08 done
+s09 done
+s10 done
+s11 done
+s12 done
+s13 done
+s14 done
+s15 done
+s16 done
+s17 done
+s18 done
+s19 done
+s20 done
+s21 done
+s22 done
+s23 done
+s24 done
+s25 done
+s26 done
+s27 done
+s28 done
+s29 done
+s30 done
+speed threads=1 vocos=False: {'audio_s': 131.5, 'tts_ms': 4376.4, 'vocos_ms': 0.0, 'rtf_x': 30.1}
+speed threads=1 vocos=True: {'audio_s': 131.4, 'tts_ms': 4261.5, 'vocos_ms': 4666.9, 'rtf_x': 14.7}
+speed threads=4 vocos=False: {'audio_s': 131.5, 'tts_ms': 2894.9, 'vocos_ms': 0.0, 'rtf_x': 45.4}
+speed threads=4 vocos=True: {'audio_s': 131.4, 'tts_ms': 2985.6, 'vocos_ms': 2124.9, 'rtf_x': 25.7}
+s01_M2.wav: WER 0.00  Guten Tag, hier ist der Kundenservice. Mein Name ist Lena. Wie kann ich Ihnen heute helfen?
+s01_M2_novocos.wav: WER 0.00  Guten Tag, hier ist der Kundenservice. Mein Name ist Lena. Wie kann ich Ihnen heute helfen?
+s01_F2.wav: WER 0.00  Guten Tag, hier ist der Kundenservice. Mein Name ist Lena. Wie kann ich Ihnen heute helfen?
+s01_F2_novocos.wav: WER 0.00  Guten Tag, hier ist der Kundenservice. Mein Name ist Lena. Wie kann ich Ihnen heute helfen?
+s02_M2.wav: WER 0.00  Vielen Dank für Ihren Anruf. Bitte nennen Sie mir zuerst Ihre Kundennummer.
+s02_M2_novocos.wav: WER 0.08  Vielen Dank für Ihren Anruh. Bitte nennen Sie mir zuerst Ihre Kundennummer.
+s02_F2.wav: WER 0.00  Vielen Dank für Ihren Anruf. Bitte nennen Sie mir zuerst Ihre Kundennummer.
+s02_F2_novocos.wav: WER 0.00  Vielen Dank für Ihren Anruf. Bitte nennen Sie mir zuerst Ihre Kundennummer.
+s03_M2.wav: WER 0.00  Darf ich Ihnen dazu noch eine kurze Frage stellen, bevor ich den Vorgang abschließe?
+s03_M2_novocos.wav: WER 0.00  Darf ich Ihnen dazu noch eine kurze Frage stellen, bevor ich den Vorgang abschließe?
+s03_F2.wav: WER 0.00  Darf ich Ihnen dazu noch eine kurze Frage stellen, bevor ich den Vorgang abschließe?
+s03_F2_novocos.wav: WER 0.00  Darf ich Ihnen dazu noch eine kurze Frage stellen, bevor ich den Vorgang abschließe?
+s04_M2.wav: WER 0.00  Selbstverständlich kümmere ich mich darum und melde mich bis morgen Mittag bei Ihnen.
+s04_M2_novocos.wav: WER 0.00  Selbstverständlich kümmere ich mich darum und melde mich bis morgen Mittag bei Ihnen.
+s04_F2.wav: WER 0.00  Selbstverständlich kümmere ich mich darum und melde mich bis morgen Mittag bei Ihnen.
+s04_F2_novocos.wav: WER 0.00  Selbstverständlich kümmere ich mich darum und melde mich bis morgen Mittag bei Ihnen.
+s05_M2.wav: WER 0.00  Es tut mir wirklich leid, dass ihr Paket noch nicht angekommen ist.
+s05_M2_novocos.wav: WER 0.00  Es tut mir wirklich leid, dass ihr Paket noch nicht angekommen ist.
+s05_F2.wav: WER 0.00  Es tut mir wirklich leid, dass ihr Paket noch nicht angekommen ist."
+s05_F2_novocos.wav: WER 0.00  Es tut mir wirklich leid, dass ihr Paket noch nicht angekommen ist.
+s06_M2.wav: WER 0.00  Ich verstehe Ihren Ärger vollkommen und entschuldige mich für die Unannehmlichkeiten.
+s06_M2_novocos.wav: WER 0.00  Ich verstehe ihren Ärger vollkommen und entschuldige mich für die Unannehmlichkeiten.
+s06_F2.wav: WER 0.00  Ich verstehe Ihren Ärger vollkommen und entschuldige mich für die Unannehmlichkeiten.
+s06_F2_novocos.wav: WER 0.00  Ich verstehe ihren Ärger vollkommen und entschuldige mich für die Unannehmlichkeiten.
+s07_M2.wav: WER 0.00  Einen kleinen Moment bitte, ich verbinde sie mit der zuständigen Fachabteilung.
+s07_M2_novocos.wav: WER 0.00  Einen kleinen Moment bitte, ich verbinde sie mit der zuständigen Fachabteilung.
+s07_F2.wav: WER 0.00  Einen kleinen Moment, bitte. Ich verbinde Sie mit der zuständigen Fachabteilung.
+s07_F2_novocos.wav: WER 0.00  Einen kleinen Moment bitte, ich verbinde sie mit der zuständigen Fachabteilung.
+s08_M2.wav: WER 0.00  Gibt es sonst noch etwas, das ich für Sie tun kann? Dann wünsche ich Ihnen einen schönen Tag!
+s08_M2_novocos.wav: WER 0.00  Gibt es sonst noch etwas, das ich für Sie tun kann? Dann wünsche ich Ihnen einen schönen Tag!
+s08_F2.wav: WER 0.00  gibt es sonst noch etwas, das ich für Sie tun kann? Dann wünsche ich Ihnen einen schönen Tag!
+s08_F2_novocos.wav: WER 0.00  gibt es sonst noch etwas, das ich für Sie tun kann? Dann wünsche ich Ihnen einen schönen Tag!
+s09_M2.wav: WER 0.17  Ich habe für sie das Subortticket Nummer 482 angelegt.
+s09_M2_novocos.wav: WER 0.17  Ich habe für sie das Subortticket Nummer 482 angelegt.
+s09_F2.wav: WER 0.00  Ich habe für Sie das Support-Ticket Nummer 482 angelegt.
+s09_F2_novocos.wav: WER 0.00  Ich habe für Sie das Support-Ticket Nummer 482 angelegt.
+s10_M2.wav: WER 0.15  Ihre Ticket-Nummer lautet 73915, bitte notieren Sie sich diese.
+s10_M2_novocos.wav: WER 0.15  Ihre Ticket-Nummer lautet 73915, bitte notieren Sie sich diese.
+s10_F2.wav: WER 0.15  Ihre Ticket-Nummer lautet 73915, bitte notieren Sie sich diese.
+s10_F2_novocos.wav: WER 0.15  Ihre Ticket-Nummer lautet 73915, bitte notieren Sie sich diese.
+s11_M2.wav: WER 0.00  Ihre Bestellung mit der Nummer 48213 wurde heute versandt.
+s11_M2_novocos.wav: WER 0.00  Ihre Bestellung mit der Nummer 48213 wurde heute versandt.
+s11_F2.wav: WER 0.00  Ihre Bestellung mit der Nummer 48213 wurde heute versandt.
+s11_F2_novocos.wav: WER 0.00  Ihre Bestellung mit der Nummer 48213 wurde heute versandt.
+s12_M2.wav: WER 0.30  Die Bestellnummer lautet 4821 337.
+s12_M2_novocos.wav: WER 0.30  Die Bestellnummer lautet 4821 337.
+s12_F2.wav: WER 0.00  Die Bestellnummer lautet 4821-337.
+s12_F2_novocos.wav: WER 0.00  Die Bestellnummer lautet 4821-337.
+s13_M2.wav: WER 0.75  Ihre Kundennummer ist kd2024118.
+s13_M2_novocos.wav: WER 0.75  Ihre Kundennummer ist kd 2024 118.
+s13_F2.wav: WER 0.00  Ihre Kundennummer ist KD-2024118.
+s13_F2_novocos.wav: WER 0.75  Ihre Kundennummer ist KD 2024 118.
+s14_M2.wav: WER 0.00  Die Rückerstattung über 14,90 Euro wird in drei bis fünf Werktagen überwiesen.
+s14_M2_novocos.wav: WER 0.00  Die Rückerstattung über 14,90 Euro wird in drei bis fünf Werktagen überwiesen.
+s14_F2.wav: WER 0.00  Die Rückerstattung über 14,90 Euro wird in drei bis fünf Werktagen überwiesen.
+s14_F2_novocos.wav: WER 0.00  Die Rückerstattung über 14,90 Euro wird in drei bis fünf Werktagen überwiesen.
+s15_M2.wav: WER 0.00  Die Versandkosten betragen 4,95 Euro, ab 50 Euro Bestellwert ist der Versand kostenlos.
+s15_M2_novocos.wav: WER 0.00  Die Versandkosten betragen 4,95 Euro, ab 50 Euro Bestellwert ist der Versand kostenlos.
+s15_F2.wav: WER 0.14  Die Versandkosten betragen 4,95 €, ab 50 € Bestellwert ist der Versandkosten los.
+s15_F2_novocos.wav: WER 0.14  Die Versandkosten betragen 4,95 €, ab 50 € Bestellwert ist der Versandkosten los.
+s16_M2.wav: WER 0.06  Sie erhalten 20% Rabatt, also Kirke 3,50 Euro weniger auf die Rechnung von 129,99 Euro.
+s16_M2_novocos.wav: WER 0.06  Sie erhalten 20% Rabatt, also Kirke 3,50 Euro weniger auf die Rechnung von 129,99 Euro.
+s16_F2.wav: WER 0.00  Sie erhalten 20% Rabatt, also circa 3,50 € weniger auf die Rechnung von 129,99 €.
+s16_F2_novocos.wav: WER 0.00  Sie erhalten 20% Rabatt, also circa 3,50 Euro weniger auf die Rechnung von 129,99 Euro.
+s17_M2.wav: WER 0.10  Ihre Riture ist für Donnerstag, den 12. März 2026 eingeplant.
+s17_M2_novocos.wav: WER 0.10  Ihre Riture ist für Donnerstag, den 12. März 2026 eingeplant.
+s17_F2.wav: WER 0.00  Ihre Retoure ist für Donnerstag, den 12. März 2026 eingeplant.
+s17_F2_novocos.wav: WER 0.00  Ihre Retoure ist für Donnerstag, den 12. März 2026 eingeplant.
+s18_M2.wav: WER 0.00  Die Lieferung erfolgt voraussichtlich am 3. Mai zwischen 8 und 12 Uhr.
+s18_M2_novocos.wav: WER 0.00  Die Lieferung erfolgt voraussichtlich am 3. Mai zwischen 8 und 12 Uhr.
+s18_F2.wav: WER 0.00  Die Lieferung erfolgt voraussichtlich am 3. Mai zwischen 8 und 12 Uhr.
+s18_F2_novocos.wav: WER 0.00  Die Lieferung erfolgt voraussichtlich am 3. Mai zwischen 8 und 12 Uhr.
+s19_M2.wav: WER 0.38  Ihr Rückruf der Min ist heute um 15 Uhr 30.
+s19_M2_novocos.wav: WER 0.38  Ihr Rückruf der Min ist heute um 15 Uhr 30.
+s19_F2.wav: WER 0.12  Ihr Rückruftamin ist heute um 15.30 Uhr.
+s19_F2_novocos.wav: WER 0.12  Ihr Rückruftamin ist heute um 15 Uhr 30.
+s20_M2.wav: WER 0.08  Unsere Hutlinie ist Montag bis Freitag von 8 Uhr bis 18 Uhr erreichbar.
+s20_M2_novocos.wav: WER 0.08  Unsere Hutlinie ist Montag bis Freitag von 8 Uhr bis 18 Uhr erreichbar.
+s20_F2.wav: WER 0.00  Unsere Hotline ist Montag bis Freitag von 8 Uhr bis 18 Uhr erreichbar.
+s20_F2_novocos.wav: WER 0.00  Unsere Hotline ist Montag bis Freitag von 8 Uhr bis 18 Uhr erreichbar.
+s21_M2.wav: WER 0.00  Sie erreichen uns unter 0800 1234567.
+s21_M2_novocos.wav: WER 0.00  Sie erreichen uns unter 0800 123 4567.
+s21_F2.wav: WER 0.00  Sie erreichen uns unter 0800 123 4567.
+s21_F2_novocos.wav: WER 0.00  Sie erreichen uns unter 0800 123 4567.
+s22_M2.wav: WER 0.00  Bitte rufen Sie die Nummer plus 4 9 3 0 1 2 3 4 5 6 7 an.
+s22_M2_novocos.wav: WER 0.00  Bitte rufen Sie die Nummer plus 4 9 3 0 1 2 3 4 5 6 7 an.
+s22_F2.wav: WER 0.61  Bitte rufen Sie die Nummer plus 49301234567 an.
+s22_F2_novocos.wav: WER 0.61  Bitte rufen Sie die Nummer plus 49-30-1234567 an.
+s23_M2.wav: WER 0.15  Schreiben Sie uns gerne an service.ed-shop.de
+s23_M2_novocos.wav: WER 0.23  Schreiben Sie uns gerne ans Service-Ed Beispiel, binde-shop.de
+s23_F2.wav: WER 0.15  Schreiben Sie uns gerne an service.ed-shop.de
+s23_F2_novocos.wav: WER 0.39  Schreiben Sie uns gerne an servicetbeispielbindestrichshop.de
+s24_M2.wav: WER 0.12  Den Status finden Sie unter www.bindesstrich-shop.de-tracking.
+s24_M2_novocos.wav: WER 0.18  Den Status finden Sie unter www.beispielbinde-shop.de-trucking.
+s24_F2.wav: WER 0.06  Den Status finden Sie unter www.beispiel-shop.de-tracking.
+s24_F2_novocos.wav: WER 0.12  Den Status finden Sie unter www.beispielbinde-shop.de-tracking.
+s25_M2.wav: WER 0.00  Ihre Stornierung ist bestätigt, die Rückerstattung wurde bereits veranlasst.
+s25_M2_novocos.wav: WER 0.00  Ihre Stornierung ist bestätigt, die Rückerstattung wurde bereits veranlasst.
+s25_F2.wav: WER 0.00  Ihre Stornierung ist bestätigt, die Rückerstattung wurde bereits veranlasst.
+s25_F2_novocos.wav: WER 0.00  Ihre Stornierung ist bestätigt, die Rückerstattung wurde bereits veranlasst.
+s26_M2.wav: WER 0.00  Den Tracking-Link für Ihre Retoure erhalten Sie gleich per E-Mail.
+s26_M2_novocos.wav: WER 0.08  Den Tracking-Link für Ihre Riture erhalten Sie gleich per E-Mail.
+s26_F2.wav: WER 0.00  Den Tracking-Link für Ihre Retoure erhalten Sie gleich per E-Mail.
+s26_F2_novocos.wav: WER 0.00  Den Tracking-Link für Ihre Retoure erhalten Sie gleich per E-Mail.
+s27_M2.wav: WER 0.06  Bitte loggen Sie sich in Ihren Account ein und laden Sie das Retourenlabel als Peff herunter.
+s27_M2_novocos.wav: WER 0.06  Bitte loggen Sie sich in Ihren Account ein und laden Sie das Retourenlabel als PEV herunter.
+s27_F2.wav: WER 0.06  Bitte loggen Sie sich in Ihren Account ein und laden Sie das Retourenlabel als Peff herunter.
+s27_F2_novocos.wav: WER 0.06  Bitte loggen Sie sich in Ihren Account ein und laden Sie das Retourenlabel als Peff herunter.
+s28_M2.wav: WER 0.08  Bitte senden Sie uns zum Beispiel ein Foto des Schadens inklusive Lieverschein.
+s28_M2_novocos.wav: WER 0.08  Bitte senden Sie uns zum Beispiel ein Foto des Schadens inklusive Lieverschein.
+s28_F2.wav: WER 0.08  Bitte senden Sie uns zum Beispiel ein Foto des Schadens inklusive Lieverschein.
+s28_F2_novocos.wav: WER 0.08  Bitte senden sie uns zum Beispiel ein Foto des Schadens inklusive Lieverschein.
+s29_M2.wav: WER 0.05  Ihre Sendung GE123456789 ist im Paketzentrum Nummer 3 angekommen.
+s29_M2_novocos.wav: WER 0.00  Ihre Sendung DE123456789 ist im Paketzentrum Nummer 3 angekommen.
+s29_F2.wav: WER 0.05  Ihre Sendung DE123456789 ist im Paketsentrum Nummer 3 angekommen.
+s29_F2_novocos.wav: WER 0.58  Ihre Sendung.de 123456789 ist im Paketsentrum Nummer 3 angekommen.
+s30_M2.wav: WER 0.13  Die eben endet auf 4.711, der Betrag von 1.249 Euro wird am 1. Juni abgebohnt.
+s30_M2_novocos.wav: WER 0.07  Die eben endet auf 4711, der Betrag von 1249 Euro wird am 1. Juni abgebucht.
+s30_F2.wav: WER 0.07  Die eben endet auf 4711, der Betrag von 1249 Euro wird am 1. Juni abgebucht.
+s30_F2_novocos.wav: WER 0.07  Die eben endet auf 4711, der Betrag von 1249 Euro wird am 1. Juni abgebucht.
+{
+  "normalizer": "ours",
+  "model_files_mb": {
+    "apptor-g2p-de.onnx": 12.36,
+    "apptor-tiny-tts-de.onnx": 21.38,
+    "apptor-vocos-de.int8.onnx": 16.66
+  },
+  "speed": {
+    "threads1_novocos": {
+      "audio_s": 131.5,
+      "tts_ms": 4376.4,
+      "vocos_ms": 0.0,
+      "rtf_x": 30.1
+    },
+    "threads1_vocos": {
+      "audio_s": 131.4,
+      "tts_ms": 4261.5,
+      "vocos_ms": 4666.9,
+      "rtf_x": 14.7
+    },
+    "threads4_novocos": {
+      "audio_s": 131.5,
+      "tts_ms": 2894.9,
+      "vocos_ms": 0.0,
+      "rtf_x": 45.4
+    },
+    "threads4_vocos": {
+      "audio_s": 131.4,
+      "tts_ms": 2985.6,
+      "vocos_ms": 2124.9,
+      "rtf_x": 25.7
+    }
+  },
+  "threads_default": 4,
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "n_sentences": 30,
+  "wer_mean_vocos": 0.068,
+  "wer_mean_novocos": 0.097,
+  "whisper_model": "small"
+}

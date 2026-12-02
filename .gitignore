@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+models/piper/*.onnx
+models/piper/*.onnx.json
+models/tiny_kundenservice/*.onnx
+models/tiny_kundenservice/*.pt
+data/processed/
+upstream/
+data/upstream_eval/wav/
+data/screenshots/
+data/upstream_eval_ours/wav/

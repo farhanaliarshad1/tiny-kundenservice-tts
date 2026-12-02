@@ -1,0 +1,39 @@
+{
+  "model_files_mb": {
+    "apptor-g2p-de.onnx": 12.36,
+    "apptor-tiny-tts-de.onnx": 21.38,
+    "apptor-vocos-de.int8.onnx": 16.66
+  },
+  "speed": {
+    "threads1_novocos": {
+      "audio_s": 132.8,
+      "tts_ms": 4429.0,
+      "vocos_ms": 0.0,
+      "rtf_x": 30.0
+    },
+    "threads1_vocos": {
+      "audio_s": 132.8,
+      "tts_ms": 4370.1,
+      "vocos_ms": 4809.6,
+      "rtf_x": 14.5
+    },
+    "threads4_novocos": {
+      "audio_s": 132.9,
+      "tts_ms": 2998.3,
+      "vocos_ms": 0.0,
+      "rtf_x": 44.3
+    },
+    "threads4_vocos": {
+      "audio_s": 132.8,
+      "tts_ms": 2939.3,
+      "vocos_ms": 2173.1,
+      "rtf_x": 26.0
+    }
+  },
+  "threads_default": 4,
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "n_sentences": 30,
+  "wer_mean_vocos": 0.162,
+  "wer_mean_novocos": 0.158,
+  "whisper_model": "small"
+}

@@ -1,0 +1,40 @@
+{
+  "normalizer": "ours",
+  "model_files_mb": {
+    "apptor-g2p-de.onnx": 12.36,
+    "apptor-tiny-tts-de.onnx": 21.38,
+    "apptor-vocos-de.int8.onnx": 16.66
+  },
+  "speed": {
+    "threads1_novocos": {
+      "audio_s": 131.5,
+      "tts_ms": 4376.4,
+      "vocos_ms": 0.0,
+      "rtf_x": 30.1
+    },
+    "threads1_vocos": {
+      "audio_s": 131.4,
+      "tts_ms": 4261.5,
+      "vocos_ms": 4666.9,
+      "rtf_x": 14.7
+    },
+    "threads4_novocos": {
+      "audio_s": 131.5,
+      "tts_ms": 2894.9,
+      "vocos_ms": 0.0,
+      "rtf_x": 45.4
+    },
+    "threads4_vocos": {
+      "audio_s": 131.4,
+      "tts_ms": 2985.6,
+      "vocos_ms": 2124.9,
+      "rtf_x": 25.7
+    }
+  },
+  "threads_default": 4,
+  "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+  "n_sentences": 30,
+  "wer_mean_vocos": 0.068,
+  "wer_mean_novocos": 0.097,
+  "whisper_model": "small"
+}
