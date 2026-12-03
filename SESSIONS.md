@@ -12,8 +12,8 @@
 - [x] **Pre-Flight:** Directory skeleton created & hardened `CLAUDE.md` locked (`DONE`)
 - [x] **Session 0 (WINDOWS):** Upstream recon (`tiny-voca` + `apptor-tiny-tts`) & 30-sentence baseline (`DONE`)
 - [x] **Session 1 (WINDOWS):** Warm FastAPI backend, DE normalizer & Playwright-verified comparison UI (`DONE`)
-- [ ] **Session 2 (WINDOWS / COLAB):** 4,500-clip German customer-service dataset + Whisper WER filter (`READY`)
-- [ ] **Session 3 (WSL2_UBUNTU):** RTX 4060 8 GB two-stage training + ONNX export `<25 MB` (`LOCKED until Session 2 passes`)
+- [x] **Session 2 (WINDOWS / COLAB):** 4,500-clip German customer-service dataset + Whisper WER filter (`DONE`)
+- [ ] **Session 3 (WSL2_UBUNTU):** RTX 4060 8 GB two-stage training + ONNX export `<25 MB` (`READY`)
 - [ ] **Session 4 (WINDOWS):** Single-core & 4-core CPU benchmarks, `hard_cases.csv` WER & `README.md` (`LOCKED until Session 3 passes`)
 
 ---
@@ -54,7 +54,7 @@
 
 ## Session 2 — German Customer-Service Text & Teacher Audio Pipeline
 - **Environment:** `WINDOWS` (or Colab/Kaggle fallback if teacher model >8 GB VRAM)
-- **Status:** `READY`
+- **Status:** `DONE`
 - **Tasks:**
   1. Implement `scripts/01_generate_text.py` generating:
      - `data/raw/hard_cases.csv` (100 strict held-out edge-case sentences, zero overlap with train/val).
@@ -63,16 +63,16 @@
   3. Run a 20-clip dry run first, verify audio + RAM usage, then run the full batch.
   4. Generate `DATA_SOURCES.md` documenting dataset counts, dropped clip stats, and license provenance.
 - **Hard Exit Gate:**
-  - [ ] ~4,500 clean clips in `data/processed/metadata.csv` with zero leakage from `hard_cases.csv`.
-  - [ ] `DATA_SOURCES.md` complete.
-  - [ ] `SESSIONS.md` updated (`Session 2 -> [x] DONE`, `Session 3 -> READY`).
-  - [ ] Git commit created (`feat(m2): normalized German support dataset and Whisper-filtered audio pipeline`).
+  - [x] ~4,500 clean clips in `data/processed/metadata.csv` with zero leakage from `hard_cases.csv`. (4,350 clips, 0 leakage; see the log.)
+  - [x] `DATA_SOURCES.md` complete.
+  - [x] `SESSIONS.md` updated (`Session 2 -> [x] DONE`, `Session 3 -> READY`).
+  - [x] Git commit created (`feat(m2): normalized German support dataset and Whisper-filtered audio pipeline`).
 
 ---
 
 ## Session 3 — Two-Stage Student Training on RTX 4060
 - **Environment:** `WSL2_UBUNTU` (`memory=10GB` in `.wslconfig`, CUDA PyTorch `.venv-wsl`)
-- **Status:** `LOCKED`
+- **Status:** `READY`
 - **Plan Mode Required:** YES (`Shift+Tab` twice before writing training loop)
 - **Tasks:**
   1. Implement `scripts/03_train_student.py` with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, `torch.autocast` mixed precision, `>10s` clip filter, streaming dataset loader (`RAM < 4 GB`), 500-step checkpoints, and auto-resume supervisor loop.
@@ -152,3 +152,45 @@
 - **Session 2:** _Pending_
 - **Session 3:** _Pending_
 - **Session 4:** _Pending_
+- **Session 2 (2026-12-02 – 2026-12-03): DONE.**
+  - **Text** (`scripts/01_generate_text.py`):
+    - 1,850 customer-service sentences: 203 Sie-form frames in 13 categories.
+    - 2,700 Common Voice DE sentences (CC0).
+    - 100 held-out hard cases: separate frames and seed; exact overlap 0, highest Jaccard similarity 0.61.
+  - **Teacher:** Qwen3-TTS 1.7B. VoiceDesign created two synthetic voices; Base clones them. Runs locally on the RTX 4060 in `.venv-teacher`.
+  - **Full run** (`scripts/02_synthesize_data.py synth`):
+    - 611.7 min of generation, generation RTF 0.49, VRAM peak 7.58 GB.
+    - Dynamic batches of at most 6 clips / 846 padded characters; resumed once after an interruption.
+    - Result: 4,255 accepted, 295 dropped.
+  - **Normalizer bug found and fixed:** a phone number after "Nummer" was read with only the area code digit by digit (`0800 702 2047` → "… siebenhundertzwei zweitausend…").
+    - Fixed in `backend/phonemizer_worker.py._code`, with 3 regression tests; `tests.test_normalize_de` passes.
+    - 30 training sentences were corrected in place and re-synthesized: 7.6 min, VRAM peak 6.22 GB, batch 4, 30 of 30 accepted.
+    - The live `/api/tts/tiny` path benefits too.
+  - **Scorer fix:**
+    - Whisper's glued addresses are split; each clip is scored with and without the split, and the better reading counts.
+    - Short-grouped phone digits are read digit by digit.
+    - Re-scoring all clips from their stored transcripts: 76 rejected clips pass, 0 accepted clips fail.
+  - **Final dataset** (re-checked against the WAVs with a separate script):
+
+    | Metric | Value |
+    |---|---:|
+    | Accepted clips | **4,350** (CS 1,761, broad 2,589) |
+    | Audio | 4.390 h, max 9.35 s, 0 over 10 s |
+    | Format | 24 kHz mono 16-bit, 0 missing |
+    | Voices | female 2,167 / male 2,183 |
+    | Splits | train 4,137 / val 213, 0 overlap |
+    | Mean WER accepted | 0.38% |
+    | Dropped | 200 (4.4%): 193 WER, 7 digits |
+    | Hard-case leakage | 0 / 100 |
+
+  - Drop rates per category are in `DATA_SOURCES.md` §4. The highest are account_contract 10.2%, contact_info 9.9% and order_tracking 9.3%.
+  - **Deviations:**
+    - 4,350 clips, short of ~4,500, because clips that failed twice are dropped rather than replaced. The CS minimum of 1,700 is met.
+    - The power plan was not switched to performance mode.
+    - The re-synthesis ran on battery.
+  - **Not verified:** a manual listening pass over the clips. Whisper was the only check.
+  - **Backup:** a copy of the state DB from before the fixes is in `data/processed/state.before-topup.sqlite` (git-ignored).
+  - **Open user decisions for Session 3:**
+    1. The >100x single-core target, against 30x measured.
+    2. Vocos against the 25 MB budget: 21.4 MB without it, 38.0 MB with it.
+    3. Stage-2 start point: apptor releases ONNX only.

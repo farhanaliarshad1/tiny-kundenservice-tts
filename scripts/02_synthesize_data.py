@@ -124,9 +124,41 @@ _SAME_WORD = {"at": "ät"}  # Whisper writes the spoken '@' as 'at'
 
 def _canon(text: str) -> list[str]:
     t = text.lower().replace("-", "")
+    t = re.sub(r"bindes+trich", "bindestrich", t)  # Whisper: 'Bindesstrich'
     t = re.sub(r"(bindestrich|schrägstrich)", r" \1 ", t)  # Whisper glues spelled URLs together
     t = re.sub(r"[^\wäöüß\s]", " ", t)
     return [_SAME_WORD.get(w, w) for w in t.split()]
+
+
+def _split_glued(hyp: list[str], ref: list[str]) -> list[str]:
+    """Whisper glues spelled addresses into one token ('supportatbeispiel', 'ekonto').
+    Split a token that is not a reference word when it is exactly a sequence of reference
+    words (or 'at' for the spoken '@'); otherwise keep it, so real errors still count."""
+    vocab = set(ref) | {"at"}
+    out = []
+    for tok in hyp:
+        if tok in vocab or len(tok) < 4:
+            out.append(tok)
+            continue
+        best: list = [None] * (len(tok) + 1)  # best[i]: fewest-parts split of tok[:i]
+        best[0] = []
+        for i in range(1, len(tok) + 1):
+            for j in range(i):
+                if best[j] is not None and tok[j:i] in vocab and (best[i] is None or len(best[j]) + 1 < len(best[i])):
+                    best[i] = best[j] + [tok[j:i]]
+        if best[-1]:
+            out.extend(_SAME_WORD.get(w, w) for w in best[-1])
+        else:
+            out.append(tok)
+    return out
+
+
+def _hyp_readings(ref: str, hyp: str) -> list[list[str]]:
+    """Whisper's tokens as written, and with glued address tokens split. Scoring takes
+    the better of the two, so splitting can only fix a tokenization miss, never add one."""
+    r = _canon(ref)
+    h = _canon(normalize_de(_expand_hyp(hyp, Counter(r))))
+    return [h, _split_glued(h, r)]
 
 
 def _expand_hyp(hyp: str, ref_words: Counter) -> str:
@@ -140,7 +172,10 @@ def _expand_hyp(hyp: str, ref_words: Counter) -> str:
     if not re.search(r"\d", hyp):
         return hyp
     # bare digit runs and letter-prefixed codes (not prices/times/dates, which normalize_de handles)
-    return re.sub(r"(?<![\d,.:])\b(?:[A-Z]{1,4}[- ]?)?\d{4,}(?:[ -]\d{2,})*\b(?![,.:]\d)", repl, hyp)
+    hyp = re.sub(r"(?<![\d,.:])\b(?:[A-Z]{1,4}[- ]?)?\d{4,}(?:[ -]\d{2,})*\b(?![,.:]\d)", repl, hyp)
+    # phone numbers in short groups ('0 800 262 9779'): at least 5 digits over 2+ groups
+    return re.sub(r"(?<![\d,.:])\b\d{1,3}(?:[ /-]\d{2,}){1,4}\b(?![,.:]\d)",
+                  lambda m: repl(m) if len(re.sub(r"\D", "", m.group(0))) >= 5 else m.group(0), hyp)
 
 
 def _similar(a: str, b: str) -> bool:
@@ -162,14 +197,16 @@ def digits_match(ref: str, hyp: str) -> bool:
     r = [w for w in _canon(ref) if w in _DIGIT_WORDS]
     if len(r) < 3:  # no code in this sentence
         return True
-    h = [w for w in _canon(normalize_de(_expand_hyp(hyp, Counter(_canon(ref))))) if w in _DIGIT_WORDS]
-    return r == h
+    return any(r == [w for w in h if w in _DIGIT_WORDS] for h in _hyp_readings(ref, hyp))
 
 
 def wer(ref: str, hyp: str) -> float:
     """Word error rate after normalizing both sides; spelling variants count as matches."""
     r = _canon(ref)
-    h = _canon(normalize_de(_expand_hyp(hyp, Counter(_canon(ref)))))
+    return min(_wer_words(r, h) for h in _hyp_readings(ref, hyp))
+
+
+def _wer_words(r: list[str], h: list[str]) -> float:
     if not r:
         return 0.0 if not h else 1.0
     d = list(range(len(h) + 1))

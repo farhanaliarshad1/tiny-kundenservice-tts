@@ -1,0 +1,126 @@
+{
+  "clips_total": 4550,
+  "accepted": 4350,
+  "dropped": 200,
+  "drop_rate": 0.044,
+  "hours_accepted": 4.39,
+  "by_voice": {
+    "female": 2167,
+    "male": 2183
+  },
+  "by_split": {
+    "train": 4137,
+    "val": 213
+  },
+  "mean_wer_accepted": 0.0038,
+  "max_duration_s": 9.35,
+  "hard_case_leakage": 0,
+  "by_category": {
+    "account_contract": {
+      "accepted": 114,
+      "dropped": 13,
+      "drop_rate": 0.102,
+      "reasons": {
+        "wer": 13
+      }
+    },
+    "appointment": {
+      "accepted": 186,
+      "dropped": 1,
+      "drop_rate": 0.005,
+      "reasons": {
+        "digits": 1
+      }
+    },
+    "billing_payment": {
+      "accepted": 200,
+      "dropped": 9,
+      "drop_rate": 0.043,
+      "reasons": {
+        "wer": 9
+      }
+    },
+    "broad": {
+      "accepted": 2589,
+      "dropped": 111,
+      "drop_rate": 0.041,
+      "reasons": {
+        "wer": 111
+      }
+    },
+    "clarification": {
+      "accepted": 78,
+      "dropped": 0,
+      "drop_rate": 0.0,
+      "reasons": {}
+    },
+    "complaint_defect": {
+      "accepted": 174,
+      "dropped": 4,
+      "drop_rate": 0.022,
+      "reasons": {
+        "wer": 4
+      }
+    },
+    "contact_info": {
+      "accepted": 128,
+      "dropped": 14,
+      "drop_rate": 0.099,
+      "reasons": {
+        "wer": 14
+      }
+    },
+    "empathy": {
+      "accepted": 81,
+      "dropped": 0,
+      "drop_rate": 0.0,
+      "reasons": {}
+    },
+    "goodbye": {
+      "accepted": 63,
+      "dropped": 0,
+      "drop_rate": 0.0,
+      "reasons": {}
+    },
+    "greeting": {
+      "accepted": 137,
+      "dropped": 0,
+      "drop_rate": 0.0,
+      "reasons": {}
+    },
+    "hold_escalation": {
+      "accepted": 67,
+      "dropped": 3,
+      "drop_rate": 0.043,
+      "reasons": {
+        "wer": 3
+      }
+    },
+    "identification": {
+      "accepted": 103,
+      "dropped": 10,
+      "drop_rate": 0.088,
+      "reasons": {
+        "wer": 10
+      }
+    },
+    "order_tracking": {
+      "accepted": 235,
+      "dropped": 24,
+      "drop_rate": 0.093,
+      "reasons": {
+        "wer": 20,
+        "digits": 4
+      }
+    },
+    "returns_refunds": {
+      "accepted": 195,
+      "dropped": 11,
+      "drop_rate": 0.053,
+      "reasons": {
+        "wer": 9,
+        "digits": 2
+      }
+    }
+  }
+}

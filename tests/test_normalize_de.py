@@ -42,6 +42,11 @@ HARD_CASES = [
     ("030/12345678", "null drei null, eins zwei drei vier fünf sechs sieben acht"),
     ("+49 30 1234567", "plus vier neun, drei null, eins zwei drei vier fünf sechs sieben"),
     ("+49 (0)89 123 456", "plus vier neun, acht neun, eins zwei drei, vier fünf sechs"),
+    # phone after "Nummer" (regression: the code rule used to take only the area code)
+    ("die Nummer 0800 405 3145 an", "die Nummer null acht null null, vier null fünf, drei eins vier fünf an"),
+    ("unter der Nummer 040 7510022 zurück",
+     "unter der Nummer null vier null, sieben fünf eins null null zwei zwei zurück"),
+    ("Telefonnummer 0711/2751916", "Telefonnummer null sieben eins eins, zwei sieben fünf eins neun eins sechs"),
     # email and URLs
     ("service@beispiel-shop.de", "service ät beispiel Bindestrich shop Punkt de e"),
     ("www.beispiel-shop.de/tracking", "we we we Punkt beispiel Bindestrich shop Punkt de e Schrägstrich tracking"),

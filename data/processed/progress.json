@@ -1,0 +1,13 @@
+{
+  "stage": "complete",
+  "target": 4550,
+  "counts": {
+    "accepted": 4350,
+    "rejected": 200
+  },
+  "elapsed_min": 7.6,
+  "gen_rtf": 0.39,
+  "rss_gb": 0.76,
+  "sys_free_gb": 2.54,
+  "vram_peak_gb": 6.22
+}

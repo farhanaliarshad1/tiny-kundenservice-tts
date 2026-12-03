@@ -270,6 +270,10 @@ def _decimal(whole: str, frac: str) -> str:
 
 def _code(m: re.Match) -> str:
     keyword, glue, sep, code = m.group(1), m.group(2) or "", m.group(3), m.group(4)
+    # "Nummer 0800 405 3145": a leading-zero group followed by more digit groups is a
+    # phone number; leave the whole thing to _PHONE_RE so every group is read digit by digit.
+    if code.startswith("0") and code.isdigit() and re.match(r"[\s/-]\d{2,}", m.string[m.end():]):
+        return m.group(0)
     glue = glue.strip()
     if glue in ("lautet", "ist"):
         return f"{keyword} {glue} {digits_to_words(code)}"
