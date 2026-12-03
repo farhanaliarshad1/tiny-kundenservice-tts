@@ -1,0 +1,20 @@
+{
+  "female": {
+    "instruct": "A warm, calm and patient female customer-service agent in her mid thirties, native German speaker with clear standard High German pronunciation, friendly and professional, moderate speaking pace, relaxed and reassuring tone, studio-quality recording.",
+    "text": "Guten Tag, hier ist der Kundenservice. Ich habe mir Ihre Bestellung gerade angesehen, und ich kümmere mich gerne persönlich darum, dass alles schnell geklärt wird.",
+    "seed": 20261205,
+    "candidate": 3,
+    "wer": 0.0,
+    "duration_s": 8.17,
+    "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+  },
+  "male": {
+    "instruct": "A warm, calm and patient male customer-service agent around forty, native German speaker with clear standard High German pronunciation, friendly and professional, moderate speaking pace, relaxed and reassuring baritone voice, studio-quality recording.",
+    "text": "Guten Tag, hier ist der Kundenservice. Ich habe mir Ihre Bestellung gerade angesehen, und ich kümmere mich gerne persönlich darum, dass alles schnell geklärt wird.",
+    "seed": 20262202,
+    "candidate": 0,
+    "wer": 0.0,
+    "duration_s": 8.7,
+    "model": "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
+  }
+}

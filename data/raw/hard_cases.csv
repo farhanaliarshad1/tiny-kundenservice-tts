@@ -1,0 +1,101 @@
+id,category,text_raw,text
+hard000,email,Die Bestätigung ging an hilfe@mein-kundenkonto.de raus.,Die Bestätigung ging an hilfe ät mein Bindestrich kundenkonto Punkt de e raus.
+hard001,mixed,"Retoure 3741170 über 28,50 Euro ist am 18. April eingegangen, Infos unter www.beispiel-shop.de/termin.","Retoure drei Millionen siebenhunderteinundvierzigtausendeinhundertsiebzig über achtundzwanzig Euro fünfzig ist am achtzehnten April eingegangen, Infos unter we we we Punkt beispiel Bindestrich shop Punkt de e Schrägstrich termin."
+hard002,email,Antworten Sie einfach auf kundenservice@mein-kundenkonto.de.,Antworten Sie einfach auf kundenservice ät mein Bindestrich kundenkonto Punkt de e.
+hard003,price,"Ihr Guthaben beträgt derzeit 35,31 €.",Ihr Guthaben beträgt derzeit fünfunddreißig Euro einunddreißig.
+hard004,url,Alle Details stehen auf www.musterhandel.de/rechnungen.,Alle Details stehen auf we we we Punkt musterhandel Punkt de e Schrägstrich rechnungen.
+hard005,price,"Der Gesamtbetrag beläuft sich auf 1.551,54 Euro.",Der Gesamtbetrag beläuft sich auf eintausendfünfhunderteinundfünfzig Euro vierundfünfzig.
+hard006,mixed,Ticket #73828: Rückruf am Montag um 18:20 Uhr unter 0800 773 8386.,"Ticket Nummer sieben drei acht zwei acht: Rückruf am Montag um achtzehn Uhr zwanzig unter null acht null null, sieben sieben drei, acht drei acht sechs."
+hard007,time,Das Paket wird morgen gegen 16:50 Uhr gebracht.,Das Paket wird morgen gegen sechzehn Uhr fünfzig gebracht.
+hard008,time,Die Wartung dauert von 14:10 Uhr bis 14:00 Uhr.,Die Wartung dauert von vierzehn Uhr zehn bis vierzehn Uhr.
+hard009,url,Öffnen Sie bitte www.beispiel-shop.de/termin in Ihrem Browser.,Öffnen Sie bitte we we we Punkt beispiel Bindestrich shop Punkt de e Schrägstrich termin in Ihrem Browser.
+hard010,mixed,"Am 3. November um 12:15 Uhr wurden 271,49 € von Konto 1801677 gebucht.",Am dritten November um zwölf Uhr fünfzehn wurden zweihunderteinundsiebzig Euro neunundvierzig von Konto eine Million achthunderteinstausendsechshundertsiebenundsiebzig gebucht.
+hard011,customer,Unter Kundennummer KD-2024-4370 sind zwei Adressen hinterlegt.,"Unter Kundennummer ka de, zwei null zwei vier, vier drei sieben null sind zwei Adressen hinterlegt."
+hard012,order,Betroffen ist die Order BE-2025-9930.,"Betroffen ist die Order be e, zwei null zwei fünf, neun neun drei null."
+hard013,percent,Die Preise steigen um 50 %.,Die Preise steigen um fünfzig Prozent.
+hard014,phone,Erreichbar ist die Zentrale über 0800 433 4299.,"Erreichbar ist die Zentrale über null acht null null, vier drei drei, vier zwei neun neun."
+hard015,date,Wir haben Ihre Nachricht vom 1. Januar erhalten.,Wir haben Ihre Nachricht vom ersten Januar erhalten.
+hard016,abbrev,"Sie erhalten evtl. eine zweite Mail, d. h. bitte prüfen Sie auch den Spam-Ordner.","Sie erhalten eventuell eine zweite Mail, das heißt bitte prüfen Sie auch den Spam-Ordner."
+hard017,order,Die Rechnungsnummer 4657-462 gehört zu einer Sammelbestellung.,"Die Rechnungsnummer vier sechs fünf sieben, vier sechs zwei gehört zu einer Sammelbestellung."
+hard018,abbrev,"Die Lieferung dauert ca. 7 Tage, bzw. am Wochenende etwas länger.","Die Lieferung dauert circa sieben Tage, beziehungsweise am Wochenende etwas länger."
+hard019,phone,Unsere Notfallnummer lautet +49 211 6862957.,"Unsere Notfallnummer lautet plus vier neun, zwei eins eins, sechs acht sechs zwei neun fünf sieben."
+hard020,price,"Für die Expresslieferung berechnen wir zusätzlich 354,31 €.",Für die Expresslieferung berechnen wir zusätzlich dreihundertvierundfünfzig Euro einunddreißig.
+hard021,order,"Gemeint ist Auftrag 7376-489, richtig?","Gemeint ist Auftrag sieben drei sieben sechs, vier acht neun, richtig?"
+hard022,date,Ihr Abo beginnt am 10. Dezember und endet am 7. Juni.,Ihr Abo beginnt am zehnten Dezember und endet am siebten Juni.
+hard023,phone,Notieren Sie sich bitte die 0800 679 4305.,"Notieren Sie sich bitte die null acht null null, sechs sieben neun, vier drei null fünf."
+hard024,customer,Die Kunden-Nr. KD-2025-3097 ist leider gesperrt.,"Die Kunden-Nummer ka de, zwei null zwei fünf, drei null neun sieben ist leider gesperrt."
+hard025,ticket,Das Ticket #828626 ist jetzt geschlossen.,Das Ticket Nummer acht zwei acht sechs zwei sechs ist jetzt geschlossen.
+hard026,ticket,Ihre Fallnummer ist 34950.,Ihre Fallnummer ist drei vier neun fünf null.
+hard027,price,"Der Artikel ist von 791,09 Euro auf 860,09 € reduziert.",Der Artikel ist von siebenhunderteinundneunzig Euro neun auf achthundertsechzig Euro neun reduziert.
+hard028,ticket,Vorgang 112965 wurde soeben aktualisiert.,Vorgang eins eins zwei neun sechs fünf wurde soeben aktualisiert.
+hard029,percent,Mit dem Code sparen Sie 20 % auf alles.,Mit dem Code sparen Sie zwanzig Prozent auf alles.
+hard030,abbrev,"Das gilt ggf. auch für Zubehör, z. B. Ladekabel, Hüllen usw.","Das gilt gegebenenfalls auch für Zubehör, zum Beispiel Ladekabel, Hüllen und so weiter"
+hard031,date,Die Frist endet am 07.12.2027.,Die Frist endet am siebten Dezember zweitausendsiebenundzwanzig.
+hard032,time,Der Anschluss ist ab 14:20 Uhr wieder freigeschaltet.,Der Anschluss ist ab vierzehn Uhr zwanzig wieder freigeschaltet.
+hard033,abbrev,Der Preis versteht sich inkl. MwSt. und zzgl. Versand.,Der Preis versteht sich inklusive Mehrwertsteuer und zuzüglich Versand.
+hard034,price,"Für die Expresslieferung berechnen wir zusätzlich 49,90 Euro.",Für die Expresslieferung berechnen wir zusätzlich neunundvierzig Euro neunzig.
+hard035,customer,Unter Kundennummer KD-2024-2833 sind zwei Adressen hinterlegt.,"Unter Kundennummer ka de, zwei null zwei vier, zwei acht drei drei sind zwei Adressen hinterlegt."
+hard036,order,Die Rechnungsnummer 2863-531 gehört zu einer Sammelbestellung.,"Die Rechnungsnummer zwei acht sechs drei, fünf drei eins gehört zu einer Sammelbestellung."
+hard037,url,Alle Details stehen auf www.beispiel-shop.de/hilfe.,Alle Details stehen auf we we we Punkt beispiel Bindestrich shop Punkt de e Schrägstrich hilfe.
+hard038,time,Der Anschluss ist ab 12:40 Uhr wieder freigeschaltet.,Der Anschluss ist ab zwölf Uhr vierzig wieder freigeschaltet.
+hard039,ticket,Das Ticket #175889 ist jetzt geschlossen.,Das Ticket Nummer eins sieben fünf acht acht neun ist jetzt geschlossen.
+hard040,time,Die Wartung dauert von 8:00 Uhr bis 8:50 Uhr.,Die Wartung dauert von acht Uhr bis acht Uhr fünfzig.
+hard041,url,Öffnen Sie bitte www.service-beispiel.de/tracking in Ihrem Browser.,Öffnen Sie bitte we we we Punkt service Bindestrich beispiel Punkt de e Schrägstrich tracking in Ihrem Browser.
+hard042,percent,Mit dem Code sparen Sie 50 % auf alles.,Mit dem Code sparen Sie fünfzig Prozent auf alles.
+hard043,mixed,"Retoure 6988714 über 1.353,23 € ist am 21. Januar eingegangen, Infos unter www.musterhandel.de/termin.","Retoure sechs Millionen neunhundertachtundachtzigtausendsiebenhundertvierzehn über eintausenddreihundertdreiundfünfzig Euro dreiundzwanzig ist am einundzwanzigsten Januar eingegangen, Infos unter we we we Punkt musterhandel Punkt de e Schrägstrich termin."
+hard044,phone,Unsere Notfallnummer lautet 0800 515 6728.,"Unsere Notfallnummer lautet null acht null null, fünf eins fünf, sechs sieben zwei acht."
+hard045,price,"Der Gesamtbetrag beläuft sich auf 49,00 €.",Der Gesamtbetrag beläuft sich auf neunundvierzig Euro.
+hard046,ticket,Ihre Fallnummer ist 611958.,Ihre Fallnummer ist sechs eins eins neun fünf acht.
+hard047,date,Wir haben Ihre Nachricht vom 5.7. erhalten.,Wir haben Ihre Nachricht vom fünften Juli erhalten.
+hard048,order,"Gemeint ist Auftrag 3040-885, richtig?","Gemeint ist Auftrag drei null vier null, acht acht fünf, richtig?"
+hard049,phone,Notieren Sie sich bitte die 0800 272 6214.,"Notieren Sie sich bitte die null acht null null, zwei sieben zwei, sechs zwei eins vier."
+hard050,mixed,Ticket #983097: Rückruf am Freitag um 17:45 Uhr unter 040 5672484.,"Ticket Nummer neun acht drei null neun sieben: Rückruf am Freitag um siebzehn Uhr fünfundvierzig unter null vier null, fünf sechs sieben zwei vier acht vier."
+hard051,time,Das Paket wird morgen gegen 12:40 Uhr gebracht.,Das Paket wird morgen gegen zwölf Uhr vierzig gebracht.
+hard052,mixed,"Am 27.8. um 11:30 Uhr wurden 197,00 € von Konto 6662559 gebucht.",Am siebenundzwanzigsten August um elf Uhr dreißig wurden einhundertsiebenundneunzig Euro von Konto sechs Millionen sechshundertzweiundsechzigtausendfünfhundertneunundfünfzig gebucht.
+hard053,customer,Die Kunden-Nr. KD-2023-3876 ist leider gesperrt.,"Die Kunden-Nummer ka de, zwei null zwei drei, drei acht sieben sechs ist leider gesperrt."
+hard054,price,"Ihr Guthaben beträgt derzeit 391,49 Euro.",Ihr Guthaben beträgt derzeit dreihunderteinundneunzig Euro neunundvierzig.
+hard055,email,Die Bestätigung ging an retoure@service-beispiel.de raus.,Die Bestätigung ging an retoure ät service Bindestrich beispiel Punkt de e raus.
+hard056,date,Ihr Abo beginnt am 09.09.2026 und endet am 27.02.2027.,Ihr Abo beginnt am neunten September zweitausendsechsundzwanzig und endet am siebenundzwanzigsten Februar zweitausendsiebenundzwanzig.
+hard057,order,Betroffen ist die Order 950975.,Betroffen ist die Order neun fünf null neun sieben fünf.
+hard058,date,Die Frist endet am 17.11..,Die Frist endet am siebzehnten November.
+hard059,percent,Die Preise steigen um 15 %.,Die Preise steigen um fünfzehn Prozent.
+hard060,ticket,Vorgang 77577 wurde soeben aktualisiert.,Vorgang sieben sieben fünf sieben sieben wurde soeben aktualisiert.
+hard061,price,"Der Artikel ist von 43,00 € auf 453,00 € reduziert.",Der Artikel ist von dreiundvierzig Euro auf vierhundertdreiundfünfzig Euro reduziert.
+hard062,email,Antworten Sie einfach auf service@beispiel-shop.de.,Antworten Sie einfach auf service ät beispiel Bindestrich shop Punkt de e.
+hard063,phone,Erreichbar ist die Zentrale über 0800 583 6137.,"Erreichbar ist die Zentrale über null acht null null, fünf acht drei, sechs eins drei sieben."
+hard064,email,Antworten Sie einfach auf hilfe@musterhandel.de.,Antworten Sie einfach auf hilfe ät musterhandel Punkt de e.
+hard065,url,Alle Details stehen auf www.service-beispiel.de/tracking.,Alle Details stehen auf we we we Punkt service Bindestrich beispiel Punkt de e Schrägstrich tracking.
+hard066,ticket,Vorgang 880304 wurde soeben aktualisiert.,Vorgang acht acht null drei null vier wurde soeben aktualisiert.
+hard067,mixed,"Retoure 9268131 über 1.790,49 € ist am 9. März eingegangen, Infos unter www.mein-kundenkonto.de/hilfe.","Retoure neun Millionen zweihundertachtundsechzigtausendeinhunderteinunddreißig über eintausendsiebenhundertneunzig Euro neunundvierzig ist am neunten März eingegangen, Infos unter we we we Punkt mein Bindestrich kundenkonto Punkt de e Schrägstrich hilfe."
+hard068,date,Wir haben Ihre Nachricht vom 14. März erhalten.,Wir haben Ihre Nachricht vom vierzehnten März erhalten.
+hard069,customer,Unter Kundennummer KD-2024-5754 sind zwei Adressen hinterlegt.,"Unter Kundennummer ka de, zwei null zwei vier, fünf sieben fünf vier sind zwei Adressen hinterlegt."
+hard070,price,"Der Artikel ist von 149,50 Euro auf 150,95 € reduziert.",Der Artikel ist von einhundertneunundvierzig Euro fünfzig auf einhundertfünfzig Euro fünfundneunzig reduziert.
+hard071,mixed,Ticket #881778: Rückruf am Freitag um 15:50 Uhr unter +49 40 7855259.,"Ticket Nummer acht acht eins sieben sieben acht: Rückruf am Freitag um fünfzehn Uhr fünfzig unter plus vier neun, vier null, sieben acht fünf fünf zwei fünf neun."
+hard072,customer,Die Kunden-Nr. KD-2024-5294 ist leider gesperrt.,"Die Kunden-Nummer ka de, zwei null zwei vier, fünf zwei neun vier ist leider gesperrt."
+hard073,date,Die Frist endet am 09.10.2027.,Die Frist endet am neunten Oktober zweitausendsiebenundzwanzig.
+hard074,phone,Unsere Notfallnummer lautet 089 2677912.,"Unsere Notfallnummer lautet null acht neun, zwei sechs sieben sieben neun eins zwei."
+hard075,ticket,Ihre Fallnummer ist 574453.,Ihre Fallnummer ist fünf sieben vier vier fünf drei.
+hard076,phone,Erreichbar ist die Zentrale über +49 211 1083638.,"Erreichbar ist die Zentrale über plus vier neun, zwei eins eins, eins null acht drei sechs drei acht."
+hard077,order,Betroffen ist die Order BE-2026-425.,"Betroffen ist die Order be e, zwei null zwei sechs, vier zwei fünf."
+hard078,price,Ihr Guthaben beträgt derzeit 41 Euro.,Ihr Guthaben beträgt derzeit einundvierzig Euro.
+hard079,phone,Notieren Sie sich bitte die 0351 2970100.,"Notieren Sie sich bitte die null drei fünf eins, zwei neun sieben null eins null null."
+hard080,time,Der Anschluss ist ab 10:30 Uhr wieder freigeschaltet.,Der Anschluss ist ab zehn Uhr dreißig wieder freigeschaltet.
+hard081,ticket,Das Ticket #295008 ist jetzt geschlossen.,Das Ticket Nummer zwei neun fünf null null acht ist jetzt geschlossen.
+hard082,date,Ihr Abo beginnt am 10.3. und endet am 2.2..,Ihr Abo beginnt am zehnten März und endet am zweiten Februar.
+hard083,time,Das Paket wird morgen gegen 12:20 Uhr gebracht.,Das Paket wird morgen gegen zwölf Uhr zwanzig gebracht.
+hard084,email,Die Bestätigung ging an support@beispiel-shop.de raus.,Die Bestätigung ging an support ät beispiel Bindestrich shop Punkt de e raus.
+hard085,price,"Der Gesamtbetrag beläuft sich auf 2.214,00 €.",Der Gesamtbetrag beläuft sich auf zweitausendzweihundertvierzehn Euro.
+hard086,price,Für die Expresslieferung berechnen wir zusätzlich 53 Euro.,Für die Expresslieferung berechnen wir zusätzlich dreiundfünfzig Euro.
+hard087,percent,Mit dem Code sparen Sie 30 % auf alles.,Mit dem Code sparen Sie dreißig Prozent auf alles.
+hard088,mixed,"Am 23.05.2027 um 14:00 Uhr wurden 183,90 € von Konto 8149173 gebucht.",Am dreiundzwanzigsten Mai zweitausendsiebenundzwanzig um vierzehn Uhr wurden einhundertdreiundachtzig Euro neunzig von Konto acht Millionen einhundertneunundvierzigtausendeinhundertdreiundsiebzig gebucht.
+hard089,order,Die Rechnungsnummer 735339 gehört zu einer Sammelbestellung.,Die Rechnungsnummer sieben drei fünf drei drei neun gehört zu einer Sammelbestellung.
+hard090,time,Die Wartung dauert von 10:20 Uhr bis 11:45 Uhr.,Die Wartung dauert von zehn Uhr zwanzig bis elf Uhr fünfundvierzig.
+hard091,order,"Gemeint ist Auftrag 2124-415, richtig?","Gemeint ist Auftrag zwei eins zwei vier, vier eins fünf, richtig?"
+hard092,url,Öffnen Sie bitte www.beispiel-shop.de/rechnungen in Ihrem Browser.,Öffnen Sie bitte we we we Punkt beispiel Bindestrich shop Punkt de e Schrägstrich rechnungen in Ihrem Browser.
+hard093,abbrev,"Die Lieferung dauert ca. 14 Tage, bzw. am Wochenende etwas länger.","Die Lieferung dauert circa vierzehn Tage, beziehungsweise am Wochenende etwas länger."
+hard094,customer,Unter Kundennummer KD-2024-8001 sind zwei Adressen hinterlegt.,"Unter Kundennummer ka de, zwei null zwei vier, acht null null eins sind zwei Adressen hinterlegt."
+hard095,mixed,Am 21. Dezember um 9:20 Uhr wurden 15 Euro von Konto 5544582 gebucht.,Am einundzwanzigsten Dezember um neun Uhr zwanzig wurden fünfzehn Euro von Konto fünf Millionen fünfhundertvierundvierzigtausendfünfhundertzweiundachtzig gebucht.
+hard096,ticket,Das Ticket #803203 ist jetzt geschlossen.,Das Ticket Nummer acht null drei zwei null drei ist jetzt geschlossen.
+hard097,url,Öffnen Sie bitte www.musterhandel.de/tracking in Ihrem Browser.,Öffnen Sie bitte we we we Punkt musterhandel Punkt de e Schrägstrich tracking in Ihrem Browser.
+hard098,abbrev,"Die Lieferung dauert ca. 3 Tage, bzw. am Wochenende etwas länger.","Die Lieferung dauert circa drei Tage, beziehungsweise am Wochenende etwas länger."
+hard099,date,Wir haben Ihre Nachricht vom 21.02.2026 erhalten.,Wir haben Ihre Nachricht vom einundzwanzigsten Februar zweitausendsechsundzwanzig erhalten.

@@ -5,8 +5,16 @@ models/piper/*.onnx
 models/piper/*.onnx.json
 models/tiny_kundenservice/*.onnx
 models/tiny_kundenservice/*.pt
-data/processed/
+data/processed/*
+!data/processed/metadata.csv
+!data/processed/drop_report.json
+!data/processed/rejected.jsonl
+!data/processed/progress.json
 upstream/
 data/upstream_eval/wav/
 data/screenshots/
 data/upstream_eval_ours/wav/
+.venv-teacher/
+data/processed_dryrun*/
+data/teacher/references/candidates/
+*.log

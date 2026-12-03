@@ -1,0 +1,67 @@
+# Data sources and provenance
+
+Everything used to build the Tiny-Kundenservice DE dataset, with licenses (CLAUDE.md §5D.13).
+Code and weights target **Apache-2.0**, like upstream.
+
+## 1. Text
+
+| Set | File | Sentences | Source | License |
+|---|---|---:|---|---|
+| Customer service (CS) | `data/raw/train_sentences.csv` (`source=project-frames`) | 1,850 | Written for this project in `scripts/01_generate_text.py`: 203 Sie-form frames in 13 categories, filled with fictional slot values | Apache-2.0 (project) |
+| Broad German | `data/raw/train_sentences.csv` (`source=common-voice-de-sentence-collector`) | 2,700 | Mozilla Common Voice German [`sentence-collector.txt`](https://github.com/common-voice/common-voice/blob/3acf94e65c97ea1409a070ade72f379e7caea7da/server/data/de/sentence-collector.txt), commit `3acf94e`. Filtered to 6–22 words, no digits, no acronyms, one sentence per 3-word prefix, then sampled with seed 2027 | **CC0-1.0** (`server/data/LICENSE`) |
+| Hard cases (held out) | `data/raw/hard_cases.csv` | 100 | Written for this project: 34 separate frames, separate seed | Apache-2.0 (project) |
+
+- **Splits:** 4,327 train / 223 val sentences, split by sentence (seed 2033).
+- **Hard cases are never synthesized or trained on.**
+  - Exact overlap with train/val: 0.
+  - Highest word-set Jaccard similarity to any training sentence: 0.61. The generator aborts at 0.8 or above.
+  - `02_synthesize_data.py` refuses to run if a hard case appears in the training text.
+- **CS categories:** greeting, identification, order tracking, returns/refunds, complaint/defect, billing/payment, appointment, contact info, account/contract, empathy, hold/escalation, clarification, goodbye. Counts are in `data/raw/text_stats.json`.
+- **Fictional data:**
+  - All names are common German first and last names, not real persons.
+  - Domains are `beispiel-shop.de`, `musterhandel.de`, `mein-kundenkonto.de` and `service-beispiel.de`.
+  - Phone, order, ticket and customer numbers are random.
+- **Normalization:** every sentence is passed through `backend/phonemizer_worker.normalize_de` before synthesis. Column `text` is exactly what the teacher read; column `text_raw` keeps the written form. The generator fails if any digit or symbol survives normalization.
+
+## 2. Teacher models (audio generation)
+
+| Model | Use | License |
+|---|---|---|
+| [`Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign`](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign) | Creates the two reference voices from text descriptions | Apache-2.0 |
+| [`Qwen/Qwen3-TTS-12Hz-1.7B-Base`](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) | Clones those voices for every sentence | Apache-2.0 |
+| `qwen-tts` 0.1.1 (PyPI) | Inference package | Apache-2.0 |
+| [`Systran/faster-whisper-small`](https://huggingface.co/Systran/faster-whisper-small) via `faster-whisper` 1.2.1 | Screening transcripts | MIT |
+
+- **The voices are synthetic** and were designed from text descriptions only. They are not recordings or imitations of any real person.
+- The descriptions, seeds, reference text and chosen candidate are in `data/teacher/references/voices.json`.
+- The reference clips are `data/teacher/references/female.wav` and `male.wav`, each with 0% Whisper WER.
+- This is the same recipe as upstream tiny-voca (VoiceDesign references, cloned with Base).
+- Generation ran locally on an RTX 4060 Laptop GPU (8 GB), in a separate `.venv-teacher` environment (PyTorch 2.7.1 + CUDA 12.6, bf16, SDPA attention), batch 4.
+- Batch 4 was chosen from a benchmark: VRAM peak 6.24 GB at batch 4, 7.25 GB at batch 6, 7.86 GB at batch 8.
+
+## 3. Audio processing and filtering (`scripts/02_synthesize_data.py`)
+
+1. One voice per sentence, alternating female/male (`--voice-mode alternate`, CLAUDE.md §5C.9: about 4,500 clips). Upstream reads every sentence in both voices; `--voice-mode both` does that.
+2. Resample to **24,000 Hz** (upstream `apptor-tiny-tts-de.json`), peak-normalize to 0.95, trim leading and trailing audio whose 10 ms RMS is below **-45 dBFS** (20 ms margin kept), and write **16-bit PCM mono WAV**.
+3. Reject clips that are empty, **longer than 10 s**, or have an implausible speaking rate.
+4. Transcribe with faster-whisper `small` (German, CPU int8) and reject clips with **WER > 10%**.
+   - WER is computed after both sides pass through `normalize_de`.
+   - Whisper's ways of writing digits, codes, `@` and URLs are mapped back to the spoken form.
+   - Spelling variants of the same word (character similarity ≥ 0.8, e.g. *Willy/Willi*) count as matches.
+5. Reject any clip whose **sequence of spoken digits** differs from the text, even under 10% WER: a wrong digit in a customer number is a critical error.
+6. Rejected clips get one retry with a new seed; clips that fail twice are dropped.
+   - They are listed in `data/processed/rejected.jsonl`, with audio in `rejected_wavs/` for listening audits.
+
+## 4. Result
+
+_Filled in from `data/processed/drop_report.json` when the run is complete._
+
+## 5. Other components
+
+| Component | License | Note |
+|---|---|---|
+| eSpeak NG (via `piper-tts` 1.8.0) | GPL-3.0 | Runs only as a separate process (`backend/espeak_server.py`); never linked into model code |
+| apptor-tiny-tts German model, G2P | Apache-2.0 | Upstream baseline (`upstream/`, not redistributed) |
+| apptor Vocos (`apptor-vocos-de.int8.onnx`) | MIT | Optional post-filter |
+| tiny-voca (n4ze3m) | Apache-2.0 (code, weights) | Architecture and training recipe |
+| Piper `de_DE-thorsten-medium`, `de_DE-kerstin-low` | see the voices' model cards | Baseline only |

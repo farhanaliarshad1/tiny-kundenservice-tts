@@ -1,0 +1,43 @@
+{
+  "cs": 1850,
+  "broad": 2700,
+  "total_train_val": 4550,
+  "hard_cases": 100,
+  "split": {
+    "train": 4327,
+    "val": 223
+  },
+  "cs_categories": {
+    "complaint_defect": 178,
+    "greeting": 137,
+    "identification": 113,
+    "returns_refunds": 206,
+    "order_tracking": 259,
+    "contact_info": 142,
+    "hold_escalation": 70,
+    "account_contract": 127,
+    "empathy": 81,
+    "goodbye": 63,
+    "clarification": 78,
+    "billing_payment": 209,
+    "appointment": 187
+  },
+  "hard_categories": {
+    "email": 6,
+    "mixed": 10,
+    "price": 12,
+    "url": 7,
+    "time": 9,
+    "customer": 7,
+    "order": 9,
+    "percent": 5,
+    "phone": 9,
+    "date": 10,
+    "abbrev": 6,
+    "ticket": 10
+  },
+  "max_hard_vs_train_jaccard": 0.611,
+  "exact_overlap_hard_train": 0,
+  "cv_source": "https://github.com/common-voice/common-voice/blob/3acf94e65c97ea1409a070ade72f379e7caea7da/server/data/de/sentence-collector.txt",
+  "seed": 2026
+}
