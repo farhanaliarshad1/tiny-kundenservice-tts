@@ -1,0 +1,60 @@
+{
+  "results": [
+    {
+      "batch_frames": 3000,
+      "exit_code": 0,
+      "wall_s": 56.9,
+      "s_per_step": 0.419,
+      "frames_per_step": 2703.0,
+      "cuda_peak_gb": 2.58,
+      "cuda_reserved_gb": 2.8,
+      "nvidia_smi_peak_gb": 3.87,
+      "rss_peak_gb": 2.29,
+      "ram_used_peak_gb": 2.23,
+      "gpu_temp_peak_c": 53
+    },
+    {
+      "batch_frames": 6000,
+      "exit_code": 0,
+      "wall_s": 63.3,
+      "s_per_step": 0.489,
+      "frames_per_step": 4000.0,
+      "cuda_peak_gb": 3.1,
+      "cuda_reserved_gb": 3.31,
+      "nvidia_smi_peak_gb": 4.46,
+      "rss_peak_gb": 2.24,
+      "ram_used_peak_gb": 2.49,
+      "gpu_temp_peak_c": 56
+    },
+    {
+      "batch_frames": 9000,
+      "exit_code": 0,
+      "wall_s": 59.9,
+      "s_per_step": 0.471,
+      "frames_per_step": 4016.0,
+      "cuda_peak_gb": 3.47,
+      "cuda_reserved_gb": 3.69,
+      "nvidia_smi_peak_gb": 4.8,
+      "rss_peak_gb": 2.23,
+      "ram_used_peak_gb": 2.46,
+      "gpu_temp_peak_c": 59
+    }
+  ],
+  "choice": {
+    "batch_frames": 9000,
+    "exit_code": 0,
+    "wall_s": 59.9,
+    "s_per_step": 0.471,
+    "frames_per_step": 4016.0,
+    "cuda_peak_gb": 3.47,
+    "cuda_reserved_gb": 3.69,
+    "nvidia_smi_peak_gb": 4.8,
+    "rss_peak_gb": 2.23,
+    "ram_used_peak_gb": 2.46,
+    "gpu_temp_peak_c": 59,
+    "accum": 1,
+    "s_per_optimizer_step": 0.471,
+    "stage1_hours": 1.05,
+    "stage2_hours": 0.52
+  }
+}

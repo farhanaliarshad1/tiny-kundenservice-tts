@@ -21,6 +21,7 @@ train.py
   - --precision bf16: torch.autocast(bfloat16) around the objective, critics and validation.
   - --accum N: gradient accumulation over N micro-batches per optimizer step.
   - --stream: no feature cache in RAM (files are read from disk every time).
-  - Automatic resume from <output>/last.pt when it exists (for the restart supervisor).
+  - Automatic resume from <output>/last.pt when it exists (for the restart supervisor); the
+    supervisor's own files (command.json, monitor.jsonl, train.log, supervisor.json) do not make --output "not empty".
   - cuda_peak_gb, cuda_reserved_gb and rss_peak_gb in every metrics record.
   - accum and precision are part of the recipe, so a resume with other values is refused.

@@ -10,6 +10,9 @@ data/processed/*
 !data/processed/drop_report.json
 !data/processed/rejected.jsonl
 !data/processed/progress.json
+!data/processed/train.jsonl
+!data/processed/validation.jsonl
+!data/processed/test.jsonl
 upstream/
 data/upstream_eval/wav/
 data/screenshots/

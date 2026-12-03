@@ -383,7 +383,9 @@ def main():
     check_leakage(train, validation)
     if train.annotation != validation.annotation:
         raise ValueError("train and validation manifests come from different annotation runs")
-    if args.output.exists() and any(args.output.iterdir()) and not args.resume:
+    # Tiny-Kundenservice DE patch: the supervisor's own files (logs, monitor) do not count.
+    supervisor_files = {"command.json", "monitor.jsonl", "train.log", "supervisor.json", "STOP"}
+    if args.output.exists() and any(f.name not in supervisor_files for f in args.output.iterdir()) and not args.resume:
         raise FileExistsError("output directory is not empty; use --resume or a new directory")
     pool = balanced_indices(train, args.subset) if args.subset else list(range(len(train)))
     validation_indices = balanced_indices(validation, args.validation_size)

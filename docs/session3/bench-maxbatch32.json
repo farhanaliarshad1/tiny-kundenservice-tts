@@ -1,0 +1,34 @@
+{
+  "results": [
+    {
+      "batch_frames": 9000,
+      "exit_code": 0,
+      "wall_s": 97.2,
+      "s_per_step": 0.772,
+      "frames_per_step": 6881.0,
+      "cuda_peak_gb": 5.53,
+      "cuda_reserved_gb": 5.87,
+      "nvidia_smi_peak_gb": 6.87,
+      "rss_peak_gb": 2.3,
+      "ram_used_peak_gb": 2.29,
+      "gpu_temp_peak_c": 60
+    }
+  ],
+  "choice": {
+    "batch_frames": 9000,
+    "exit_code": 0,
+    "wall_s": 97.2,
+    "s_per_step": 0.772,
+    "frames_per_step": 6881.0,
+    "cuda_peak_gb": 5.53,
+    "cuda_reserved_gb": 5.87,
+    "nvidia_smi_peak_gb": 6.87,
+    "rss_peak_gb": 2.3,
+    "ram_used_peak_gb": 2.29,
+    "gpu_temp_peak_c": 60,
+    "accum": 1,
+    "s_per_optimizer_step": 0.772,
+    "stage1_hours": 1.72,
+    "stage2_hours": 0.86
+  }
+}
