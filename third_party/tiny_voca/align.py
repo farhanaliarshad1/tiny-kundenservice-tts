@@ -43,7 +43,8 @@ ALIGNMENT_VERSION = 2
 PAUSING = (",", ".", "?", "!", ";", ":", "—", "…")
 # Every inventory phone is a label of the recogniser (checked when it loads);
 # only the unknown-phone token needs a stand-in.
-ALIGNER_LABEL_FALLBACK = {UNK: "<unk>"}
+# Tiny-Kundenservice DE patch: eSpeak NG "de" prints (and the recogniser was trained on) "ʊɐ" as "??".
+ALIGNER_LABEL_FALLBACK = {UNK: "<unk>", "ʊɐ": "??"}
 
 
 @dataclass(frozen=True)

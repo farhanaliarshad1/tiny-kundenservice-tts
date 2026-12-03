@@ -8,6 +8,7 @@ downloads and no infrastructure management happen here.
 
 import argparse
 from collections import defaultdict
+import contextlib
 import json
 import math
 import os
@@ -124,7 +125,20 @@ def teacher_probability(step, hold, ramp, final):
     return 1.0 if step < hold else max(final, 1.0 - (1.0 - final) * (step - hold) / max(ramp, 1))
 
 
-def optimize_step(system, critics, optimizer, critic_optimizer, batch, step, recipe):
+def _autocast(recipe, device):
+    """Tiny-Kundenservice DE patch: bf16 autocast. The waveform head, pulse train and spectral
+    losses force fp32 themselves (model.py SourceFilter, losses.magnitude)."""
+    if recipe.get("precision", "fp32") == "bf16" and str(device).startswith("cuda"):
+        return torch.autocast("cuda", dtype=torch.bfloat16)
+    return contextlib.nullcontext()
+
+
+def optimize_step(system, critics, optimizer, critic_optimizer, batches, step, recipe):
+    """Tiny-Kundenservice DE patch: ``batches`` is a list of micro-batches whose gradients are
+    accumulated into one optimizer step (loss / N each). The critics step once per micro-batch."""
+    if isinstance(batches, dict):
+        batches = [batches]
+    totals = defaultdict(float)
     weights = recipe["weights"]
     start = (recipe.get("branched_from") or {}).get("step", 0)
     for group in optimizer.param_groups:
@@ -133,20 +147,38 @@ def optimize_step(system, critics, optimizer, critic_optimizer, batch, step, rec
         group["lr"] = learning_rate(step, recipe["learning_rate"], 1, recipe["lr_half_life"], start)
     optimizer.zero_grad(set_to_none=True)
     probability = teacher_probability(step, recipe["teacher_hold"], recipe["teacher_ramp"], recipe["teacher_final"])
-    loss, metrics, auxiliary = system.objective(batch, probability, weights)
+    device = next(system.parameters()).device
+    share = 1.0 / len(batches)
+    for batch in batches:
+        metrics, loss = _micro_step(system, critics, critic_optimizer, batch, step, recipe, weights, probability, device, share)
+        for key, value in metrics.items():
+            totals[key] += float(value.detach() if torch.is_tensor(value) else value) * share
+        totals["loss"] += float(loss.detach()) * share
+        totals["frames"] += int(batch["frame_lengths"].sum())
+        totals["utterances"] += len(batch["frame_lengths"])
+    grad = nn.utils.clip_grad_norm_(system.parameters(), recipe["grad_clip"], error_if_nonfinite=True)
+    optimizer.step()
+    return {**totals, "grad_norm": float(grad), "frames": int(totals["frames"]), "utterances": int(totals["utterances"])}
+
+
+def _micro_step(system, critics, critic_optimizer, batch, step, recipe, weights, probability, device, share):
+    with _autocast(recipe, device):
+        loss, metrics, auxiliary = system.objective(batch, probability, weights)
     if step >= recipe["gan_start"]:
         wave = auxiliary["wave"]
         fake, real, index = crops(wave, batch["wave"], batch["frame_lengths"] * system.model.config.hop, recipe["crop_samples"], recipe["crops"])
         critic_optimizer.zero_grad(set_to_none=True)
-        d_loss = discriminator_loss(critics(real), critics(fake.detach()))
+        with _autocast(recipe, device):
+            d_loss = discriminator_loss(critics(real), critics(fake.detach()))
         d_loss.backward()
         nn.utils.clip_grad_norm_(critics.parameters(), 10, error_if_nonfinite=True)
         critic_optimizer.step()
         critics.requires_grad_(False)
         try:
-            with torch.no_grad():
+            with torch.no_grad(), _autocast(recipe, device):
                 real_features = critics(real)
-            adversarial, matching = generator_gan_loss(real_features, critics(fake))
+            with _autocast(recipe, device):
+                adversarial, matching = generator_gan_loss(real_features, critics(fake))
             gan = adversarial + recipe["feature_matching"] * matching
             # Fixed weights cannot balance these terms: measured at the waveform, the
             # adversarial gradient was under 1% of the spectral one, i.e. switched off.
@@ -159,15 +191,12 @@ def optimize_step(system, critics, optimizer, critic_optimizer, batch, step, rec
             scale = scale.clamp(max=recipe["gan_scale_max"]).detach()
             loss = loss + scale * gan
             metrics.update(discriminator=d_loss, adversarial=adversarial, feature_matching=matching, gan_scale=scale)
-            loss.backward()
+            (loss * share).backward()
         finally:
             critics.requires_grad_(True)
     else:
-        loss.backward()
-    grad = nn.utils.clip_grad_norm_(system.parameters(), recipe["grad_clip"], error_if_nonfinite=True)
-    optimizer.step()
-    return {**{k: float(v.detach()) for k, v in metrics.items()}, "loss": float(loss.detach()), "grad_norm": float(grad),
-            "frames": int(batch["frame_lengths"].sum()), "utterances": len(batch["frame_lengths"])}
+        (loss * share).backward()
+    return metrics, loss
 
 
 def atomic_save(value, path):
@@ -237,7 +266,7 @@ def check_leakage(train, validation):
 
 
 @torch.no_grad()
-def validate(system, dataset, indices, device, weights=WEIGHTS, batch_size=8):
+def validate(system, dataset, indices, device, weights=WEIGHTS, batch_size=8, recipe=None):
     """Held-out metrics on a fixed balanced subset.
 
     ``teacher_forced`` conditions the decoder on recorded prosody, ``predicted``
@@ -253,7 +282,8 @@ def validate(system, dataset, indices, device, weights=WEIGHTS, batch_size=8):
         batch = collate([dataset[i] for i in order[start:start + batch_size]], device)
         size = len(batch["frame_lengths"])
         for name, probability in (("teacher_forced", 1.0), ("predicted", 0.0)):
-            _, metrics, _ = system.objective(batch, probability, weights, random_phase=False)
+            with _autocast(recipe or {}, device):
+                _, metrics, _ = system.objective(batch, probability, weights, random_phase=False)
             totals[f"validation_{name}_mel"] += float(metrics["mel"]) * size
             totals[f"validation_{name}_stft"] += float(metrics["stft"]) * size
         for key in ("duration", "pause_accuracy", "pause_length_ratio", "pitch_error_semitones", "pitch_spread_ratio", "voicing_accuracy",
@@ -308,6 +338,10 @@ def main():
     parser.add_argument("--recorded-voicing", action="store_true", help="Use the pitch tracker's voicing as it is, "
                         "without marking vowel frames voiced")
     parser.add_argument("--no-preload", action="store_true", help="Load feature files lazily instead of before the first step")
+    # Tiny-Kundenservice DE patches (8 GB laptop GPU, 10 GB WSL RAM):
+    parser.add_argument("--accum", type=int, default=1, help="Micro-batches per optimizer step (gradient accumulation)")
+    parser.add_argument("--precision", choices=("fp32", "bf16"), default="fp32", help="bf16 autocast for the transformer parts")
+    parser.add_argument("--stream", action="store_true", help="Read feature files from disk every time (no RAM cache)")
     args = parser.parse_args()
     if min(args.steps, args.batch_frames, args.max_batch, args.save_every, args.keep_every, args.log_every, args.crops, args.gan_ramp) < 1:
         parser.error("steps, batch limits and intervals must be positive")
@@ -317,6 +351,13 @@ def main():
         parser.error(f"--weights may only override {sorted(WEIGHTS)}; GAN settings must be non-negative")
     if args.resume and args.init_from:
         parser.error("--init-from starts a new run; --resume continues one")
+    if args.accum < 1:
+        parser.error("--accum must be positive")
+    # Tiny-Kundenservice DE patch: a supervisor restarts training with identical flags after a
+    # crash; if this run already saved a snapshot, continue it instead of branching again.
+    if not args.resume and (args.output / "last.pt").exists():
+        args.resume, args.init_from = args.output / "last.pt", None
+        print(json.dumps({"auto_resume": str(args.resume)}), flush=True)
 
     # The budget file is re-read while training so a deliberate extension (or cut) takes effect.
     budget = {"deadline": math.inf, "checked": time.time()}
@@ -337,7 +378,7 @@ def main():
     torch.manual_seed(args.seed)
     torch.backends.cuda.matmul.allow_tf32 = True
     torch.backends.cudnn.allow_tf32 = True
-    train = AnnotatedDataset(args.train, c, voiced_vowels=not args.recorded_voicing)
+    train = AnnotatedDataset(args.train, c, cache=not args.stream, voiced_vowels=not args.recorded_voicing)
     validation = AnnotatedDataset(args.validation, c, voiced_vowels=not args.recorded_voicing)
     check_leakage(train, validation)
     if train.annotation != validation.annotation:
@@ -346,7 +387,7 @@ def main():
         raise FileExistsError("output directory is not empty; use --resume or a new directory")
     pool = balanced_indices(train, args.subset) if args.subset else list(range(len(train)))
     validation_indices = balanced_indices(validation, args.validation_size)
-    if not args.no_preload:
+    if not args.no_preload and not args.stream:
         train.preload(pool)
         validation.preload(validation_indices)
     system, critics = TrainingSystem(c).to(args.device), Discriminators().to(args.device)
@@ -360,7 +401,7 @@ def main():
     recipe = {key: getattr(args, key) for key in ("batch_frames", "max_batch", "learning_rate", "warmup", "lr_half_life", "grad_clip",
                                                    "gan_start", "gan_ratio", "gan_ramp", "feature_matching", "gan_scale_max",
                                                    "crop_samples", "crops", "teacher_hold", "teacher_ramp", "teacher_final",
-                                                   "subset", "validation_size", "seed")}
+                                                   "subset", "validation_size", "seed", "accum", "precision")}
     recipe["voiced_vowel_targets"] = not args.recorded_voicing
     recipe["weights"] = {**WEIGHTS, **{key: float(value) for key, value in args.weights.items()}}
     recipe["branched_from"] = None
@@ -430,8 +471,9 @@ def main():
         atomic_save(snapshot(), args.output / f"step-{step:08d}.pt")
     window, window_steps, window_start = defaultdict(float), 0, time.monotonic()
     while step < args.steps:
-        batch = collate([train[pool[i]] for i in sampler.next()], args.device)
-        metrics = optimize_step(system, critics, optimizer, critic_optimizer, batch, step, recipe)
+        batches = [collate([train[pool[i]] for i in sampler.next()], args.device) for _ in range(args.accum)]
+        metrics = optimize_step(system, critics, optimizer, critic_optimizer, batches, step, recipe)
+        del batches
         step += 1
         for key, value in metrics.items():
             window[key] += value
@@ -449,8 +491,16 @@ def main():
             record.update(step=step, elapsed_seconds=elapsed, steps_per_second=window_steps / max(seconds, 1e-9),
                           audio_seconds_per_second=window["frames"] * c.hop / c.sample_rate / max(seconds, 1e-9),
                           learning_rate=optimizer.param_groups[0]["lr"])
+            if str(args.device).startswith("cuda"):
+                record["cuda_peak_gb"] = torch.cuda.max_memory_allocated() / 1e9
+                record["cuda_reserved_gb"] = torch.cuda.max_memory_reserved() / 1e9
+            try:
+                import resource
+                record["rss_peak_gb"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6
+            except ImportError:
+                pass
             if save:
-                record.update(validate(system, validation, validation_indices, args.device, recipe["weights"]))
+                record.update(validate(system, validation, validation_indices, args.device, recipe["weights"], recipe=recipe))
                 state = snapshot()
                 atomic_save(state, args.output / "last.pt")
                 export_model(system.model, args.output / "inference.pt", step, train.annotation)

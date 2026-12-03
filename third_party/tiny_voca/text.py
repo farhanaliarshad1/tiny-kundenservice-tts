@@ -1,4 +1,9 @@
-"""English front end: text -> phoneme tokens with a stress feature.
+"""Tiny-Kundenservice DE patch: apptor's German front end, with the apptor G2P model as the default
+phonemizer (the same one the runtime backend uses), so training tokens equal inference tokens.
+The fingerprint (frontend_identity) is unchanged from apptor-tiny-tts-de.json: ddefc3eb...02d73f.
+Set TINY_VOCA_PHONEMIZER=espeak to use the eSpeak NG program instead.
+
+German front end (fork of the English tiny-voca front end): text -> phoneme tokens with a stress feature.
 
 The same code runs during annotation, training-set preparation and inference,
 so tokens can never drift between them. Two programs can produce the phonemes:
@@ -38,49 +43,53 @@ import shutil
 import subprocess
 import unicodedata
 
-FRONTEND_VERSION = 3
-ESPEAK_VOICE = "en-us"
+FRONTEND_VERSION = 103  # German fork: eSpeak NG "de", German phone inventory
+ESPEAK_VOICE = "de"
 SEPARATOR = "_"
 FRONTENDS = ("espeak", "own")
 FRONTEND_VARIABLE = "TINY_VOCA_FRONTEND"
 _frontend = os.environ.get(FRONTEND_VARIABLE, "espeak")
+PHONEMIZERS = ("g2p", "espeak")
+PHONEMIZER = os.environ.get("TINY_VOCA_PHONEMIZER", "g2p")
+if PHONEMIZER not in PHONEMIZERS:
+    raise ValueError(f"TINY_VOCA_PHONEMIZER must be one of {PHONEMIZERS}, not {PHONEMIZER!r}")
 if _frontend not in FRONTENDS:
     raise ValueError(f"{FRONTEND_VARIABLE} must be one of {FRONTENDS}, not {_frontend!r}")
 
 PAD, BOS, EOS, SP, UNK = "<pad>", "<bos>", "<eos>", "<sp>", "<unk>"
 SPECIALS = (PAD, BOS, EOS, SP, UNK)
 PUNCTUATION = (",", ".", "?", "!", ";", ":", '"', "'", "(", ")", "—", "…")
-CONSONANTS = ("p", "b", "t", "d", "k", "ɡ", "f", "v", "θ", "ð", "s", "z", "ʃ", "ʒ", "h",
-              "m", "n", "ŋ", "l", "ɹ", "j", "w", "tʃ", "dʒ", "ɾ", "ʔ")
-VOWELS = ("ə", "ɐ", "ɚ", "ᵻ", "ɪ", "i", "iː", "ɛ", "æ", "ʌ", "ɑː", "ɔ", "ɔː", "ʊ", "uː", "ɜː",
-          "eɪ", "aɪ", "ɔɪ", "oʊ", "aʊ", "iə", "oː",
-          "ɑːɹ", "ɔːɹ", "oːɹ", "ɪɹ", "ɛɹ", "ʊɹ", "aɪɚ", "aɪə", "əl", "n̩")
+# German inventory: every phone is a label of the forced-alignment recogniser, except
+# "ʊɐ", which eSpeak NG prints (and the recogniser was trained on) as "??".
+CONSONANTS = ("p", "b", "t", "d", "k", "ɡ", "f", "v", "s", "z", "ʃ", "ʒ", "ç", "x", "h",
+              "m", "n", "ŋ", "l", "ɾ", "r", "j", "ts", "pf", "tʃ", "dʒ")
+VOWELS = ("ə", "ɐ", "ɜ", "ɪ", "i", "iː", "ɛ", "ɛː", "eː", "a", "ɑ", "ɑː", "ɔ", "oː", "ʊ", "uː",
+          "y", "yː", "œ", "øː", "aɪ", "aʊ", "ɔø", "ʊɐ")
 PHONES = CONSONANTS + VOWELS
-# Append-only: changing the order or removing a symbol invalidates checkpoints.
 SYMBOLS = SPECIALS + PUNCTUATION + PHONES
 SYMBOL_TO_ID = {symbol: index for index, symbol in enumerate(SYMBOLS)}
 PHONE_SET = frozenset(PHONES)
 PHONE_IDS = frozenset(SYMBOL_TO_ID[p] for p in PHONES) | {SYMBOL_TO_ID[UNK]}
-VOICELESS = frozenset(("p", "t", "k", "f", "θ", "s", "ʃ", "h", "tʃ", "ʔ"))
+VOICELESS = frozenset(("p", "t", "k", "f", "s", "ʃ", "ç", "x", "h", "ts", "pf", "tʃ"))
 VOWEL_SET = frozenset(VOWELS)
 STRESS_MARKS = {"ˈ": 1, "ˌ": 2}
 
-# eSpeak phonemes outside the inventory (foreign words, rare allophones) map to
-# the closest inventory phone(s). Anything else becomes <unk> and is reported.
+# eSpeak phonemes outside the inventory (English/French loan words, rare allophones).
 FALLBACK = {
-    "r": ("ɹ",), "ɻ": ("ɹ",), "ʁ": ("ɹ",), "x": ("k",), "ç": ("h",), "ɬ": ("l",), "ɫ": ("l",), "ɲ": ("n", "j"),
-    "ts": ("t", "s"), "dz": ("d", "z"), "β": ("v",), "ɣ": ("ɡ",), "ʎ": ("l", "j"),
-    "a": ("æ",), "aː": ("ɑː",), "ɑ": ("ɑː",), "ɒ": ("ɑː",), "ɑ̃": ("ɑː",), "ɔ̃": ("ɔː",), "ɛ̃": ("æ",),
-    "e": ("eɪ",), "eː": ("eɪ",), "o": ("oʊ",), "u": ("uː",), "y": ("uː",), "yː": ("uː",),
-    "ø": ("ɜː",), "øː": ("ɜː",), "œ": ("ɜː",), "ɜ": ("ɜː",), "ɛː": ("ɛ",), "ɪː": ("ɪ",),
-    "əʊ": ("oʊ",), "eə": ("ɛɹ",), "ɪə": ("iə",), "ʊə": ("ʊɹ",), "aʊɚ": ("aʊ", "ɚ"), "l̩": ("əl",), "m̩": ("ə", "m"),
+    "??": ("ʊɐ",), "ɹ": ("ɾ",), "ʁ": ("ɾ",), "w": ("v",), "ð": ("d",), "θ": ("s",), "ʔ": (),
+    "e": ("eː",), "o": ("oː",), "u": ("uː",), "ø": ("øː",), "ɒ": ("ɔ",), "ʌ": ("a",), "æ": ("ɛ",),
+    "ɜː": ("øː",), "ɔː": ("oː",), "ɪː": ("iː",), "aː": ("ɑː",), "eɪ": ("eː",), "ɛɪ": ("eː",),
+    "əʊ": ("oː",), "oʊ": ("oː",), "eə": ("ɛː",), "ɪə": ("iː", "ɐ"), "ʊə": ("uː", "ɐ"), "aɪə": ("aɪ", "ɐ"),
+    "ɔɪ": ("ɔø",), "ɔʏ": ("ɔø",), "əl": ("ə", "l"), "l̩": ("ə", "l"), "n̩": ("ə", "n"), "m̩": ("ə", "m"),
+    "ɑ̃": ("ɑ", "ŋ"), "ɔ̃": ("ɔ", "ŋ"), "ɛ̃": ("ɛ", "ŋ"), "œ̃": ("œ", "ŋ"), "ʏ": ("y",), "ɚ": ("ɐ",),
+    "ɲ": ("n", "j"), "ɬ": ("l",), "ɫ": ("l",), "dz": ("d", "z"), "β": ("v",), "ɣ": ("ɡ",), "ʎ": ("l", "j"),
 }
 
 _QUOTES = str.maketrans({"‘": "'", "’": "'", "‚": "'", "‛": "'", "`": "'", "´": "'",
                          "“": '"', "”": '"', "„": '"', "‟": '"', "«": '"', "»": '"',
                          "–": "—", "―": "—", "[": "(", "{": "(", "]": ")", "}": ")"})
 _PUNCTUATION_CHARS = frozenset(PUNCTUATION)
-ABBREVIATIONS = {"mr", "mrs", "ms", "dr", "prof", "st", "jr", "sr", "vs", "etc"}
+ABBREVIATIONS = {"dr", "prof", "nr", "str", "bzw", "ca", "usw", "vgl", "evtl", "ggf", "inkl", "hr", "fr", "st", "z", "b", "d", "h", "u", "a", "s", "o"}
 _LANGUAGE_TAG = re.compile(r"\((?:_?[a-z0-9]_?){2,3}(?:-(?:_?[a-z0-9]_?)+)*\)")
 
 
@@ -136,6 +145,9 @@ def frontend_runtime():
     tokens: the eSpeak version, or the fingerprint of the phonemizer build."""
     if _frontend == "own":
         return {"phonemizer": _dizione().identity()["fingerprint"]}
+    if PHONEMIZER == "g2p":
+        from . import g2p_de
+        return {"phonemizer": "apptor-g2p-de", "model_sha256": hashlib.sha256(g2p_de.MODEL.read_bytes()).hexdigest()}
     return {"espeak_version": espeak_version()}
 
 
@@ -163,6 +175,8 @@ def chunks(text):
         if char == "'" and previous.isalnum() and following.isalnum():
             continue
         if char in ".,:" and previous.isdigit() and following.isdigit():
+            continue
+        if char == "." and previous.isdigit() and following == " " and i+2 < len(text) and text[i+2].isalnum():
             continue
         if char == ".":
             word = re.search(r"([A-Za-z]+)$", text[:i])
@@ -272,9 +286,17 @@ def phonemize(text):
     if _frontend == "own":
         return tokenize(_dizione().pieces(text))
     pieces = []
-    for punctuation, piece in chunks(normalize_text(text)):
-        pieces.append((True, piece) if punctuation else (False, espeak_words(piece)))
+    from .normalize_de import normalize as normalize_german, prepare
+    for punctuation, piece in chunks(normalize_text(normalize_german(normalize_text(prepare(text))))):
+        pieces.append((True, piece) if punctuation else (False, _words(piece)))
     return tokenize(pieces)
+
+
+def _words(piece):
+    if PHONEMIZER == "g2p":
+        from . import g2p_de
+        return g2p_de.words(piece)
+    return espeak_words(piece)
 
 
 def is_phone(token_ids):

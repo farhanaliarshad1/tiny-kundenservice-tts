@@ -33,7 +33,7 @@ from .text import (PHONE_SET, SYMBOL_TO_ID, UNK, VOICELESS, VOWEL_SET, Phonemize
                    frontend_identity, frontend_runtime, phonemize)
 
 SPLITS = ("train", "validation", "test")
-FRICATIVES = frozenset(("f", "θ", "s", "ʃ"))
+FRICATIVES = frozenset(("f", "s", "ʃ", "ç", "x"))  # Tiny-Kundenservice DE patch: German fricatives
 
 
 def load_acoustic_rows(features, split, config):

@@ -21,7 +21,7 @@ class Config:
     f0_max: float = 600.0
     speakers: tuple[str, ...] = ("F2", "M2")
     # Phoneme tokens from tiny_voca.text.SYMBOLS (front-end version 3).
-    vocab_size: int = 76
+    vocab_size: int = 67  # Tiny-Kundenservice DE patch: German inventory (apptor)
     # Text encoder and frame-level transformer.
     channels: int = 192
     heads: int = 4
