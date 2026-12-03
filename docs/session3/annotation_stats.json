@@ -1,0 +1,198 @@
+{
+  "train": {
+    "accepted": 4115,
+    "rejected": 22,
+    "by_category": {
+      "account_contract": {
+        "accepted": 110,
+        "rejected": 0
+      },
+      "appointment": {
+        "accepted": 179,
+        "rejected": 0
+      },
+      "billing_payment": {
+        "accepted": 192,
+        "rejected": 0
+      },
+      "broad": {
+        "accepted": 2445,
+        "rejected": 20
+      },
+      "clarification": {
+        "accepted": 73,
+        "rejected": 0
+      },
+      "complaint_defect": {
+        "accepted": 171,
+        "rejected": 0
+      },
+      "contact_info": {
+        "accepted": 119,
+        "rejected": 0
+      },
+      "empathy": {
+        "accepted": 73,
+        "rejected": 1
+      },
+      "goodbye": {
+        "accepted": 59,
+        "rejected": 0
+      },
+      "greeting": {
+        "accepted": 132,
+        "rejected": 0
+      },
+      "hold_escalation": {
+        "accepted": 65,
+        "rejected": 0
+      },
+      "identification": {
+        "accepted": 100,
+        "rejected": 0
+      },
+      "order_tracking": {
+        "accepted": 210,
+        "rejected": 1
+      },
+      "returns_refunds": {
+        "accepted": 187,
+        "rejected": 0
+      }
+    },
+    "reasons": {
+      "['vowels_not_voiced']": 9,
+      "['weak_alignment']": 6,
+      "['weak_alignment', 'low_confidence']": 5,
+      "['overlong_phone']": 2
+    }
+  },
+  "validation": {
+    "accepted": 192,
+    "rejected": 1,
+    "by_category": {
+      "account_contract": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "appointment": {
+        "accepted": 5,
+        "rejected": 0
+      },
+      "billing_payment": {
+        "accepted": 6,
+        "rejected": 0
+      },
+      "broad": {
+        "accepted": 121,
+        "rejected": 1
+      },
+      "clarification": {
+        "accepted": 3,
+        "rejected": 0
+      },
+      "complaint_defect": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "contact_info": {
+        "accepted": 8,
+        "rejected": 0
+      },
+      "empathy": {
+        "accepted": 6,
+        "rejected": 0
+      },
+      "goodbye": {
+        "accepted": 3,
+        "rejected": 0
+      },
+      "greeting": {
+        "accepted": 4,
+        "rejected": 0
+      },
+      "hold_escalation": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "identification": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "order_tracking": {
+        "accepted": 23,
+        "rejected": 0
+      },
+      "returns_refunds": {
+        "accepted": 7,
+        "rejected": 0
+      }
+    },
+    "reasons": {
+      "['vowels_not_voiced']": 1
+    }
+  },
+  "test": {
+    "accepted": 20,
+    "rejected": 0,
+    "by_category": {
+      "account_contract": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "appointment": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "billing_payment": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "broad": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "clarification": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "complaint_defect": {
+        "accepted": 2,
+        "rejected": 0
+      },
+      "contact_info": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "empathy": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "goodbye": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "greeting": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "hold_escalation": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "identification": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "order_tracking": {
+        "accepted": 1,
+        "rejected": 0
+      },
+      "returns_refunds": {
+        "accepted": 1,
+        "rejected": 0
+      }
+    },
+    "reasons": {}
+  }
+}
