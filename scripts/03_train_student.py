@@ -315,6 +315,11 @@ def cmd_train(args) -> int:
     init = INIT if s["init"] == "apptor" else RUNS / "stage1" / "last.pt"
     if s["init"] == "stage1" and not init.exists():
         raise SystemExit("stage2 needs runs/stage1/last.pt")
+    # Upstream --steps is the absolute total and a branch keeps the parent's step counter,
+    # so stage2 trains from the stage1 step up to stage1 step + its own steps.
+    if s["init"] != "apptor":
+        import torch
+        steps += int(torch.load(init, map_location="cpu", weights_only=True)["step"])
     max_batch = args.max_batch or choice.get("max_batch", 16)
     cmd = train_cmd(stage, out, steps, choice["batch_frames"], choice["accum"], max_batch, init)
     return supervise(out, cmd, steps)
@@ -367,8 +372,8 @@ def cmd_eval(args) -> int:
         sample_dir = run_dir / "samples" / ck.stem
         sample_dir.mkdir(parents=True, exist_ok=True)
         for i, text in enumerate(presets):
-            for voice in ("F2", "M2"):
-                wave, _ = speak_text(model, text, voice)
+            for voice in ("F2", "M2"):   # the male voice introduces itself as Jonas (backend AGENT_NAMES)
+                wave, _ = speak_text(model, text.replace("Lena", "Jonas") if voice == "M2" else text, voice)
                 sf.write(sample_dir / f"preset{i + 1}_{voice}.wav", wave.numpy(), 24000, subtype="PCM_16")
         scores = {"test": [], "hard": []}
         for group, rid, text, voice in items:

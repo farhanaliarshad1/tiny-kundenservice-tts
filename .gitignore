@@ -21,3 +21,4 @@ data/upstream_eval_ours/wav/
 data/processed_dryrun*/
 data/teacher/references/candidates/
 *.log
+data/eval_samples/

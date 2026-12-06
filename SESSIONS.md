@@ -13,8 +13,8 @@
 - [x] **Session 0 (WINDOWS):** Upstream recon (`tiny-voca` + `apptor-tiny-tts`) & 30-sentence baseline (`DONE`)
 - [x] **Session 1 (WINDOWS):** Warm FastAPI backend, DE normalizer & Playwright-verified comparison UI (`DONE`)
 - [x] **Session 2 (WINDOWS / COLAB):** 4,500-clip German customer-service dataset + Whisper WER filter (`DONE`)
-- [ ] **Session 3 (WSL2_UBUNTU):** RTX 4060 8 GB two-stage training + ONNX export `<25 MB` (`READY`)
-- [ ] **Session 4 (WINDOWS):** Single-core & 4-core CPU benchmarks, `hard_cases.csv` WER & `README.md` (`LOCKED until Session 3 passes`)
+- [x] **Session 3 (WSL2_UBUNTU):** RTX 4060 8 GB two-stage training + ONNX export `<25 MB` (`DONE`)
+- [ ] **Session 4 (WINDOWS):** Single-core & 4-core CPU benchmarks, `hard_cases.csv` WER & `README.md` (`READY`)
 
 ---
 
@@ -72,7 +72,7 @@
 
 ## Session 3 — Two-Stage Student Training on RTX 4060
 - **Environment:** `WSL2_UBUNTU` (`memory=10GB` in `.wslconfig`, CUDA PyTorch `.venv-wsl`)
-- **Status:** `READY`
+- **Status:** `DONE`
 - **Plan Mode Required:** YES (`Shift+Tab` twice before writing training loop)
 - **Tasks:**
   1. Implement `scripts/03_train_student.py` with `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`, `torch.autocast` mixed precision, `>10s` clip filter, streaming dataset loader (`RAM < 4 GB`), 500-step checkpoints, and auto-resume supervisor loop.
@@ -80,16 +80,16 @@
   3. Execute Stage 1 (broad German) followed by Stage 2 (customer-service fine-tuning).
   4. Export trained model to `models/tiny_kundenservice/` (`< 25 MB` ONNX) and wire into `backend/tts_engine.py`.
 - **Hard Exit Gate:**
-  - [ ] Peak VRAM `< 7.2 GB` and WSL2 RAM safe throughout training.
-  - [ ] Exported ONNX weights `< 25 MB` and verified working in FastAPI on Windows.
-  - [ ] `SESSIONS.md` updated (`Session 3 -> [x] DONE`, `Session 4 -> READY`).
-  - [ ] Git commit created (`feat(m3): trained Tiny-Kundenservice DE ONNX model (<25MB)`).
+  - [x] Peak VRAM `< 7.2 GB` and WSL2 RAM safe throughout training.
+  - [x] Exported ONNX weights `< 25 MB` and verified working in FastAPI on Windows.
+  - [x] `SESSIONS.md` updated (`Session 3 -> [x] DONE`, `Session 4 -> READY`).
+  - [x] Git commit created (`feat(m3): trained Tiny-Kundenservice DE ONNX model (<25MB)`).
 
 ---
 
 ## Session 4 — Rigorous CPU Benchmarking & Final Documentation
 - **Environment:** `WINDOWS` (Native PowerShell `.venv`)
-- **Status:** `LOCKED`
+- **Status:** `READY`
 - **Tasks:**
   1. Implement `scripts/04_benchmark_eval.py` comparing Piper `de_DE-thorsten-medium` vs. `Tiny-Kundenservice DE` on 100 held-out customer-service sentences and `hard_cases.csv`.
   2. Measure disk size (MB), single-core CPU speed (`intra_op_num_threads=1`), 4-core CPU speed (`intra_op_num_threads=4`), and `faster-whisper` WER (%).
@@ -194,3 +194,40 @@
     1. The >100x single-core target, against 30x measured.
     2. Vocos against the 25 MB budget: 21.4 MB without it, 38.0 MB with it.
     3. Stage-2 start point: apptor releases ONNX only.
+- **Session 3 (2026-12-03 – 2026-12-06): DONE.**
+  - Start point: the apptor German model rebuilt from ONNX (`scripts/03a_rebuild_apptor_checkpoint.py`), fine-tuned with the vendored, patched tiny-voca trainer (bf16, streaming, auto-resume).
+  - Batch from the 100-step benchmark: `--batch-frames 9000 --max-batch 24 --accum 1`, about 1.4–1.6 steps/s.
+  - Overfit check (100 sentences, 1,500 steps): WER 2.13% test / 5.41% hard.
+  - **Stage 1** (broad set, steps 0 → 8,000): finished with 0 restarts after one interruption at step 5,500 (the host went down; resumed from `last.pt`).
+  - **Stage 2** (customer-service set, 1,670 clips, steps 8,000 → 12,000, lr 5e-5): finished. It was stopped once at step ~9,610 when Claude Code's low-memory guard killed the background shell, and resumed from step 9,500.
+  - **Resources** (monitor every 30 s):
+
+    | | Stage 1 | Stage 2 |
+    |---|---:|---:|
+    | Peak VRAM, `nvidia-smi` (whole GPU) | 6.82 GB | 6.41 GB |
+    | Peak VRAM, PyTorch allocated | 4.56 GB | 4.58 GB |
+    | Peak WSL RAM | 2.77 GB | 2.79 GB |
+    | Max GPU temperature | 64 °C | 63 °C |
+    | Validation predicted mel (end) | 0.547 | 0.519 |
+
+  - **Whisper WER** (faster-whisper small int8; 20 test sentences, 100 hard cases):
+
+    | Model | Test WER | Hard WER | Hard > 10% |
+    |---|---:|---:|---:|
+    | apptor (released) | 1.96% | 6.97% | 22 / 100 |
+    | Stage 1 @ 8,000 | 2.78% | 5.37% | 21 / 100 |
+    | **Stage 2 @ 12,000 (shipped)** | 2.13% | **4.03%** | **14 / 100** |
+
+  - **Export:** `tiny_voca.export --optimized`, opset 17 → `models/tiny_kundenservice/tiny_kundenservice.onnx`, **21.35 MB** (Vocos not included, per the Session 3 decision).
+    - Metadata (sample rate, hop, voices, symbols, max tokens, inputs/outputs) is identical to `apptor-tiny-tts-de.json`.
+    - ONNX vs PyTorch with the same external noise: same length, max abs diff 3.4e-4 and 1.4e-3 at peaks ~0.8.
+  - **FastAPI on Windows:** the engine loads in `model` mode. `/api/tts/tiny` returns 200 for both voices with and without Vocos, and Whisper transcribes all four clips correctly.
+    - Telemetry while other work was running: 54–58 ms for 5.7 s of audio without Vocos (98–108x), 108–117 ms with Vocos (48–54x). These numbers are not benchmarks; Session 4 measures them properly.
+    - Playwright screenshots (1440×900, 390×844, idle + speaking) checked: the upstream badge is hidden and the layout is unchanged.
+  - **Also in this session:**
+    - The greeting preset now uses a name that matches the voice (female Lena, male Jonas).
+    - Fix in `03_train_student.py`: upstream `--steps` is an absolute total and a branch keeps the parent's step counter, so stage 2 now trains to stage-1 step + 4,000.
+  - **Deviations:**
+    - `expandable_segments` has no effect on Windows; training ran in WSL, where it is set.
+    - Only the last checkpoint of each stage was evaluated (about 8 minutes each on CPU).
+  - **Not verified:** a systematic manual listening pass. The user listened to the samples (`data/eval_samples/`, git-ignored) and approved stage 2.

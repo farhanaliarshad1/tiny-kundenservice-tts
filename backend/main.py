@@ -50,6 +50,13 @@ PRESETS = [
     "Ich habe für Sie das Support-Ticket #482 angelegt. Den Tracking-Link erhalten Sie gleich per E-Mail.",
     "Ihre Stornierung ist bestätigt. Möchten Sie die Retoure für Donnerstag, den 12.03.2026 einplanen?",
 ]
+# The agent introduces itself with a name that matches the voice (PRESETS above use the female name).
+AGENT_NAMES = {"female": "Lena", "male": "Jonas"}
+
+
+def presets_for(voice: str) -> list[str]:
+    name = AGENT_NAMES.get(voice, AGENT_NAMES["female"])
+    return [p.replace(AGENT_NAMES["female"], name) for p in PRESETS]
 
 
 @asynccontextmanager
@@ -97,7 +104,7 @@ def index() -> FileResponse:
 
 @app.get("/api/presets")
 def presets() -> dict:
-    return {"presets": PRESETS}
+    return {"presets": PRESETS, "by_voice": {v: presets_for(v) for v in AGENT_NAMES}}
 
 
 @app.get("/api/health")

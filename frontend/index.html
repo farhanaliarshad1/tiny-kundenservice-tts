@@ -160,7 +160,7 @@
     baseline: { title: "Piper", face: "#89a8c9", accent: "text-piper-ink", ring: "focus-visible:outline-piper", sub: (name, mb) => `${name} · ${mb} MB` },
     tiny: { title: "Tiny-Kundenservice DE", face: "#b55933", accent: "text-tiny-ink", ring: "focus-visible:outline-tiny", sub: (name, mb) => `DE-Support · ${mb} MB` },
   };
-  const state = { presets: [], index: 0, voice: "male", custom: "", health: null, vocos: true };
+  const state = { presets: [], byVoice: {}, index: 0, voice: "male", custom: "", health: null, vocos: true };
   const $ = (s, el = document) => el.querySelector(s);
   const fmt = (n, d = 0) => Number(n).toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -183,7 +183,8 @@
   }
 
   // ---------- Rendering ----------
-  const currentText = () => state.custom.trim() || state.presets[state.index] || "";
+  const presetList = () => state.byVoice[state.voice] || state.presets;
+  const currentText = () => state.custom.trim() || presetList()[state.index] || "";
   const voiceLabel = () => (state.voice === "female" ? "Weiblich" : "Männlich");
 
   function render() {
@@ -423,6 +424,7 @@
     try {
       const [p, h] = await Promise.all([fetch("/api/presets").then((r) => r.json()), fetch("/api/health").then((r) => r.json())]);
       state.presets = p.presets || [];
+      state.byVoice = p.by_voice || {};
       state.health = h;
       state.vocos = h?.engines?.tiny?.vocos_default ?? true;
     } catch {
