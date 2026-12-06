@@ -17,10 +17,9 @@ Runs a tiny-voca-architecture German model through ONNX Runtime:
 * then the TTS model (24 kHz, voices F2/M2),
 * then, optionally, the Vocos filter (``apptor-vocos-de.int8.onnx``).
 
-Until our own student model exists (Milestone 3) it loads the released upstream
-German model ``apptor-tiny-tts-de.onnx`` (mode ``upstream``). A trained model in
-``models/tiny_kundenservice/tiny_kundenservice.onnx`` + ``.json`` (same export
-format) takes precedence (mode ``model``).
+It loads our trained model ``models/tiny_kundenservice/tiny_kundenservice.onnx`` + ``.json``
+(Session 3 export, mode ``model``). If that file is missing it falls back to the released
+upstream German model ``apptor-tiny-tts-de.onnx`` (mode ``upstream``).
 """
 
 from __future__ import annotations

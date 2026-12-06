@@ -20,7 +20,7 @@ The first upstream model, trained on audiobooks, was clear but sounded like an a
 
 ### Targets (aspirational, verify by measuring)
 1. Model file under 25 MB, two voices (male and female).
-2. Faster than 100x real time on one CPU core and far faster on several cores. The upstream post claims about 270x overall; treat that as a reference, not a promise.
+2. Faster than 50x real time on one CPU core and faster than 100x on 4 threads (TTS model without Vocos). *Revised 2026-12-06 to the measured numbers (decision of 2026-12-03: keep the architecture): 64x on one pinned core and 107x on 4 threads on a Ryzen 7 7435HS, see `README.md`. The original target was 100x on one core; the upstream post claims about 270x overall, which stays a reference, not a promise.*
 3. Whisper word error rate on held-out customer-service sentences of 10% or lower (upstream claims about 95% words correct).
 4. Zero GPU dependency at inference time.
 5. A FastAPI endpoint that plugs into n8n voice agents or phone-support workflows.

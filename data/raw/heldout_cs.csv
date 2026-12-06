@@ -1,0 +1,101 @@
+id,category,text_raw,text,max_jaccard_train
+held000,appointment,Einen freien Termin hätte ich am 15.8. um 17:15 Uhr.,Einen freien Termin hätte ich am fünfzehnten August um siebzehn Uhr fünfzehn.,0.769
+held001,returns_refunds,"Sie erhalten 186,54 € zurück, und zwar auf Rechnung, so wie Sie bezahlt haben.","Sie erhalten einhundertsechsundachtzig Euro vierundfünfzig zurück, und zwar auf Rechnung, so wie Sie bezahlt haben.",0.8
+held002,empathy,"Ich verstehe Ihren Ärger, Frau Frank, und kümmere mich persönlich darum.","Ich verstehe Ihren Ärger, Frau Frank, und kümmere mich persönlich darum.",0.833
+held003,complaint_defect,Ich habe für Sie das Support-Ticket #429266 angelegt.,Ich habe für Sie das Support-Ticket Nummer vier zwei neun zwei sechs sechs angelegt.,0.8
+held004,returns_refunds,"Wir haben Ihre Retoure am 28.10.2027 erhalten, die Gutschrift über 330,99 € ist veranlasst.","Wir haben Ihre Retoure am achtundzwanzigsten Oktober zweitausendsiebenundzwanzig erhalten, die Gutschrift über dreihundertdreißig Euro neunundneunzig ist veranlasst.",0.7
+held005,appointment,Wir rufen Sie am Donnerstag unter der Nummer 0800 559 9258 zurück.,"Wir rufen Sie am Donnerstag unter der Nummer null acht null null, fünf fünf neun, neun zwei fünf acht zurück.",0.722
+held006,billing_payment,Die Rechnung über 60 Euro ist am 21.02.2026 fällig.,Die Rechnung über sechzig Euro ist am einundzwanzigsten Februar zweitausendsechsundzwanzig fällig.,0.692
+held007,appointment,Passt Ihnen Montag um 12:50 Uhr besser?,Passt Ihnen Montag um zwölf Uhr fünfzig besser?,0.6
+held008,returns_refunds,Bei der Rücksendung von dem Kinderfahrrad haben wir leider Gebrauchsspuren festgestellt.,Bei der Rücksendung von dem Kinderfahrrad haben wir leider Gebrauchsspuren festgestellt.,0.833
+held009,order_tracking,Ihr Paket liegt seit dem 13. April in der Filiale zur Abholung bereit.,Ihr Paket liegt seit dem dreizehnten April in der Filiale zur Abholung bereit.,0.8
+held010,account_contract,"Ich habe Ihre neue Adresse gespeichert, Frau Keller.","Ich habe Ihre neue Adresse gespeichert, Frau Keller.",0.778
+held011,order_tracking,"Ihre Bestellnummer lautet 8063303, die Lieferung ist bereits unterwegs.","Ihre Bestellnummer lautet acht null sechs drei drei null drei, die Lieferung ist bereits unterwegs.",0.733
+held012,appointment,Ich habe Ihren Termin auf den 3. September um 14:10 Uhr verschoben.,Ich habe Ihren Termin auf den dritten September um vierzehn Uhr zehn verschoben.,0.733
+held013,order_tracking,Den Tracking-Link für Bestellung 4863620 sende ich Ihnen gleich an kundenservice@beispiel-shop.de.,Den Tracking-Link für Bestellung vier acht sechs drei sechs zwei null sende ich Ihnen gleich an kundenservice ät beispiel Bindestrich shop Punkt de e.,0.846
+held014,identification,"Bitte bestätigen Sie mir noch Ihr Geburtsdatum, Frau Lehmann.","Bitte bestätigen Sie mir noch Ihr Geburtsdatum, Frau Lehmann.",0.8
+held015,appointment,Der Techniker kommt am 27.11.2026 zwischen 15 und 19 Uhr.,Der Techniker kommt am siebenundzwanzigsten November zweitausendsechsundzwanzig zwischen fünfzehn und neunzehn Uhr.,0.714
+held016,clarification,Sie möchten also den Staubsauger zurückschicken und den Betrag von 64 Euro erstattet bekommen?,Sie möchten also den Staubsauger zurückschicken und den Betrag von vierundsechzig Euro erstattet bekommen?,0.8
+held017,order_tracking,"Ich sehe gerade, dass Ihre Bestellung 9073762 heute um 18:10 Uhr das Lager verlassen hat.","Ich sehe gerade, dass Ihre Bestellung neun null sieben drei sieben sechs zwei heute um achtzehn Uhr zehn das Lager verlassen hat.",0.818
+held018,identification,"Vielen Dank, ich habe Ihr Kundenkonto mit der Kundennummer KD-2024-5116 gefunden.","Vielen Dank, ich habe Ihr Kundenkonto mit der Kundennummer ka de, zwei null zwei vier, fünf eins eins sechs gefunden.",0.947
+held019,appointment,Ihr Rückruftermin ist am Dienstag um 10:40 Uhr.,Ihr Rückruftermin ist am Dienstag um zehn Uhr vierzig.,0.8
+held020,billing_payment,"Wir haben Ihre Zahlung über 782,09 € am 7.12. erhalten, vielen Dank.","Wir haben Ihre Zahlung über siebenhundertzweiundachtzig Euro neun am siebten Dezember erhalten, vielen Dank.",0.75
+held021,order_tracking,Ihre Bestellung 2847029 wurde am 08.12.2027 versandt.,Ihre Bestellung zwei acht vier sieben null zwei neun wurde am achten Dezember zweitausendsiebenundzwanzig versandt.,0.75
+held022,billing_payment,"Die Versandkosten betragen 1.576,50 €, ab 258,95 € Bestellwert ist der Versand kostenlos.","Die Versandkosten betragen eintausendfünfhundertsechsundsiebzig Euro fünfzig, ab zweihundertachtundfünfzig Euro fünfundneunzig Bestellwert ist der Versand kostenlos.",0.688
+held023,returns_refunds,Die Gutschrift für Bestellung 6390-449 sollte spätestens am 11. April auf Ihrem Konto sein.,"Die Gutschrift für Bestellung sechs drei neun null, vier vier neun sollte spätestens am elften April auf Ihrem Konto sein.",0.762
+held024,clarification,"Nur damit ich alles richtig notiere: Es geht um Bestellung 8574-583, korrekt?","Nur damit ich alles richtig notiere: Es geht um Bestellung acht fünf sieben vier, fünf acht drei, korrekt?",1.0
+held025,returns_refunds,"Für die Bettwäsche erstatten wir Ihnen den vollen Kaufpreis von 215,93 €.",Für die Bettwäsche erstatten wir Ihnen den vollen Kaufpreis von zweihundertfünfzehn Euro dreiundneunzig.,0.733
+held026,order_tracking,Die Lieferung erfolgt voraussichtlich am 10.11. zwischen 9 und 12 Uhr.,Die Lieferung erfolgt voraussichtlich am zehnten November zwischen neun und zwölf Uhr.,0.6
+held027,greeting,"Guten Morgen, Katharina am Apparat. Was kann ich heute für Sie tun?","Guten Morgen, Katharina am Apparat. Was kann ich heute für Sie tun?",0.846
+held028,account_contract,Ihr neues Passwort können Sie unter www.musterhandel.de/rechnungen festlegen.,Ihr neues Passwort können Sie unter we we we Punkt musterhandel Punkt de e Schrägstrich rechnungen festlegen.,0.867
+held029,billing_payment,"Ihre monatliche Grundgebühr beträgt 49 Euro, inklusive Mehrwertsteuer.","Ihre monatliche Grundgebühr beträgt neunundvierzig Euro, inklusive Mehrwertsteuer.",0.889
+held030,complaint_defect,"Wir schicken Ihnen kostenlos einen Ersatz für den Drucker, er ist am Mittwoch bei Ihnen.","Wir schicken Ihnen kostenlos einen Ersatz für den Drucker, er ist am Mittwoch bei Ihnen.",0.867
+held031,returns_refunds,Ich habe Ihnen das Retourenlabel für das Gartenset an retoure@service-beispiel.de geschickt.,Ich habe Ihnen das Retourenlabel für das Gartenset an retoure ät service Bindestrich beispiel Punkt de e geschickt.,0.889
+held032,goodbye,"Vielen Dank für Ihren Anruf, Frau Schneider, und noch einen schönen Tag.","Vielen Dank für Ihren Anruf, Frau Schneider, und noch einen schönen Tag.",0.846
+held033,account_contract,"Ihr Tarif kostet ab dem 17.2. nur noch 254,49 € im Monat.",Ihr Tarif kostet ab dem siebzehnten Februar nur noch zweihundertvierundfünfzig Euro neunundvierzig im Monat.,0.75
+held034,contact_info,Sie erreichen uns unter 0800 839 3561.,"Sie erreichen uns unter null acht null null, acht drei neun, drei fünf sechs eins.",0.917
+held035,contact_info,Bitte rufen Sie die Nummer 030 4229742 an.,"Bitte rufen Sie die Nummer null drei null, vier zwei zwei neun sieben vier zwei an.",0.923
+held036,complaint_defect,"Ihre Ticketnummer lautet 617740, bitte notieren Sie sich diese.","Ihre Ticketnummer lautet sechs eins sieben sieben vier null, bitte notieren Sie sich diese.",0.923
+held037,contact_info,Unsere Technik-Hotline erreichen Sie Mo.-Fr. unter 0800 140 1197.,"Unsere Technik-Hotline erreichen Sie Montag bis Freitag unter null acht null null, eins vier null, eins eins neun sieben.",0.875
+held038,account_contract,Die Kündigung ist zum 21. Oktober bestätigt.,Die Kündigung ist zum einundzwanzigsten Oktober bestätigt.,0.75
+held039,billing_payment,"Die offene Summe von 38,03 Euro können Sie bequem per PayPal begleichen.",Die offene Summe von achtunddreißig Euro drei können Sie bequem per PayPal begleichen.,0.786
+held040,contact_info,Am Samstag ist die Hotline ausnahmsweise nur bis 8:30 Uhr besetzt.,Am Samstag ist die Hotline ausnahmsweise nur bis acht Uhr dreißig besetzt.,0.769
+held041,account_contract,Ihr Vertrag läuft noch bis zum 06.08.2025 und verlängert sich danach um jeweils einen Monat.,Ihr Vertrag läuft noch bis zum sechsten August zweitausendfünfundzwanzig und verlängert sich danach um jeweils einen Monat.,0.789
+held042,complaint_defect,Für die Unannehmlichkeiten schreiben wir Ihnen einen Gutschein über 23 Euro gut.,Für die Unannehmlichkeiten schreiben wir Ihnen einen Gutschein über dreiundzwanzig Euro gut.,0.846
+held043,appointment,Den Termin können Sie bis 11:20 Uhr am Vortag kostenlos absagen.,Den Termin können Sie bis elf Uhr zwanzig am Vortag kostenlos absagen.,0.846
+held044,greeting,"Schönen guten Tag, Herr Klein, vielen Dank für Ihren Anruf.","Schönen guten Tag, Herr Klein, vielen Dank für Ihren Anruf.",0.818
+held045,greeting,"Herzlich willkommen beim Kundenservice, Sie sprechen mit Lukas.","Herzlich willkommen beim Kundenservice, Sie sprechen mit Lukas.",0.778
+held046,greeting,"Guten Tag, Herr Braun, Sie sind jetzt mit Miriam verbunden.","Guten Tag, Herr Braun, Sie sind jetzt mit Miriam verbunden.",0.818
+held047,order_tracking,"Die Schreibtischlampe aus Ihrer Bestellung ist leider noch nicht auf Lager, wir rechnen mit einer Lieferung am 09.05.2027.","Die Schreibtischlampe aus Ihrer Bestellung ist leider noch nicht auf Lager, wir rechnen mit einer Lieferung am neunten Mai zweitausendsiebenundzwanzig.",0.773
+held048,identification,"Ich habe Sie gefunden, Herr Koch. Ist Ihre Telefonnummer noch die 030 5260920?","Ich habe Sie gefunden, Herr Koch. Ist Ihre Telefonnummer noch die null drei null, fünf zwei sechs null neun zwei null?",0.75
+held049,billing_payment,"Der Betrag von 492,99 Euro wird am 6.6. auf Rechnung abgebucht.",Der Betrag von vierhundertzweiundneunzig Euro neunundneunzig wird am sechsten Juni auf Rechnung abgebucht.,0.667
+held050,returns_refunds,"Die Versandkosten von 1.029,00 € werden Ihnen ebenfalls erstattet.",Die Versandkosten von eintausendneunundzwanzig Euro werden Ihnen ebenfalls erstattet.,0.8
+held051,identification,Zur Sicherheit: Ist Ihre Kundennummer KD-2023-2917?,"Zur Sicherheit: Ist Ihre Kundennummer ka de, zwei null zwei drei, zwei neun eins sieben?",0.857
+held052,complaint_defect,Die Garantie für den Wasserkocher läuft noch bis zum 9. April.,Die Garantie für den Wasserkocher läuft noch bis zum neunten April.,0.692
+held053,contact_info,Das Formular für die Reklamation finden Sie unter www.service-beispiel.de/retoure.,Das Formular für die Reklamation finden Sie unter we we we Punkt service Bindestrich beispiel Punkt de e Schrägstrich retoure.,0.889
+held054,complaint_defect,"Könnten Sie uns bitte ein Foto von dem Bürostuhl und vom Karton schicken, zum Beispiel an retoure@mein-kundenkonto.de?","Könnten Sie uns bitte ein Foto von dem Bürostuhl und vom Karton schicken, zum Beispiel an retoure ät mein Bindestrich kundenkonto Punkt de e?",0.846
+held055,goodbye,"Gern geschehen, Herr Krüger. Ich wünsche Ihnen ein schönes Wochenende.","Gern geschehen, Herr Krüger. Ich wünsche Ihnen ein schönes Wochenende.",0.818
+held056,hold_escalation,Ihr Fall wurde unter der Vorgangsnummer 715632 an meiner Teamleitung übergeben.,Ihr Fall wurde unter der Vorgangsnummer sieben eins fünf sechs drei zwei an meiner Teamleitung übergeben.,0.778
+held057,billing_payment,"Auf Ihrer Rechnung vom 16.04.2027 wurden 1.473,49 € zu viel berechnet.",Auf Ihrer Rechnung vom sechzehnten April zweitausendsiebenundzwanzig wurden eintausendvierhundertdreiundsiebzig Euro neunundvierzig zu viel berechnet.,0.588
+held058,billing_payment,"Sie erhalten 5 % Rabatt, also ca. 118,99 € weniger auf die Rechnung.","Sie erhalten fünf Prozent Rabatt, also circa einhundertachtzehn Euro neunundneunzig weniger auf die Rechnung.",0.75
+held059,returns_refunds,"Die Rückerstattung über 20,59 € wird in 7 Werktagen überwiesen.",Die Rückerstattung über zwanzig Euro neunundfünfzig wird in sieben Werktagen überwiesen.,0.75
+held060,appointment,"Ihr Beratungstermin am 04.06.2025 ist bestätigt, die Einladung kommt per E-Mail.","Ihr Beratungstermin am vierten Juni zweitausendfünfundzwanzig ist bestätigt, die Einladung kommt per E-Mail.",0.867
+held061,greeting,"Guten Abend, Herr Hoffmann. Schön, dass Sie sich bei uns melden.","Guten Abend, Herr Hoffmann. Schön, dass Sie sich bei uns melden.",0.833
+held062,returns_refunds,"Sie können den Staubsauger auch in jeder Filiale zurückgeben, bitte bringen Sie den Lieferschein mit.","Sie können den Staubsauger auch in jeder Filiale zurückgeben, bitte bringen Sie den Lieferschein mit.",0.857
+held063,goodbye,"Danke für Ihre Geduld, Herr Schneider. Auf Wiederhören.","Danke für Ihre Geduld, Herr Schneider. Auf Wiederhören.",0.778
+held064,clarification,"Habe ich Sie richtig verstanden, dass das Fahrradschloss am 6. Februar geliefert wurde?","Habe ich Sie richtig verstanden, dass das Fahrradschloss am sechsten Februar geliefert wurde?",0.733
+held065,order_tracking,Ihre Bestellung mit der Nummer 2258903 befindet sich im Paketzentrum.,Ihre Bestellung mit der Nummer zwei zwei fünf acht neun null drei befindet sich im Paketzentrum.,0.875
+held066,order_tracking,Die Sendung zu Bestellung BE-2026-1400 wurde in 5 Paketen verschickt.,"Die Sendung zu Bestellung be e, zwei null zwei sechs, eins vier null null wurde in fünf Paketen verschickt.",0.938
+held067,appointment,Ich habe Ihren Termin auf den 26.10.2025 um 16:20 Uhr verschoben.,Ich habe Ihren Termin auf den sechsundzwanzigsten Oktober zweitausendfünfundzwanzig um sechzehn Uhr zwanzig verschoben.,0.588
+held068,order_tracking,Laut Sendungsverfolgung wird Ihr Paket voraussichtlich am Dienstag zwischen 15 und 17 Uhr zugestellt.,Laut Sendungsverfolgung wird Ihr Paket voraussichtlich am Dienstag zwischen fünfzehn und siebzehn Uhr zugestellt.,0.867
+held069,returns_refunds,Die Gutschrift für Bestellung BE-2025-3591 sollte spätestens am 26. August auf Ihrem Konto sein.,"Die Gutschrift für Bestellung be e, zwei null zwei fünf, drei fünf neun eins sollte spätestens am sechsundzwanzigsten August auf Ihrem Konto sein.",0.783
+held070,order_tracking,"Ihre Bestellnummer lautet 5351241, die Lieferung ist bereits unterwegs.","Ihre Bestellnummer lautet fünf drei fünf eins zwei vier eins, die Lieferung ist bereits unterwegs.",0.8
+held071,contact_info,Unsere Technik-Hotline erreichen Sie Mo.-Fr. unter 0800 328 9525.,"Unsere Technik-Hotline erreichen Sie Montag bis Freitag unter null acht null null, drei zwei acht, neun fünf zwei fünf.",0.938
+held072,order_tracking,Ihre Bestellung BE-2026-1324 wurde am 14. Februar versandt.,"Ihre Bestellung be e, zwei null zwei sechs, eins drei zwei vier wurde am vierzehnten Februar versandt.",0.667
+held073,order_tracking,Ihre Bestellung mit der Nummer 9703530 befindet sich im Paketzentrum.,Ihre Bestellung mit der Nummer neun sieben null drei fünf drei null befindet sich im Paketzentrum.,0.75
+held074,contact_info,Bitte rufen Sie die Nummer +49 30 6857302 an.,"Bitte rufen Sie die Nummer plus vier neun, drei null, sechs acht fünf sieben drei null zwei an.",0.824
+held075,goodbye,"Vielen Dank für Ihren Anruf, Herr Koch, und noch einen schönen Tag.","Vielen Dank für Ihren Anruf, Herr Koch, und noch einen schönen Tag.",0.846
+held076,complaint_defect,"Ihre Ticketnummer lautet 471434, bitte notieren Sie sich diese.","Ihre Ticketnummer lautet vier sieben eins vier drei vier, bitte notieren Sie sich diese.",0.846
+held077,complaint_defect,Die Garantie für den Rucksack läuft noch bis zum 15. April.,Die Garantie für den Rucksack läuft noch bis zum fünfzehnten April.,0.692
+held078,order_tracking,Die Lieferung erfolgt voraussichtlich am 9. Dezember zwischen 14 und 18 Uhr.,Die Lieferung erfolgt voraussichtlich am neunten Dezember zwischen vierzehn und achtzehn Uhr.,0.667
+held079,identification,"Vielen Dank, ich habe Ihr Kundenkonto mit der Kundennummer KD-2024-9499 gefunden.","Vielen Dank, ich habe Ihr Kundenkonto mit der Kundennummer ka de, zwei null zwei vier, neun vier neun neun gefunden.",0.889
+held080,identification,Ist die E-Mail-Adresse hilfe@service-beispiel.de noch aktuell?,Ist die E-Mail-Adresse hilfe ät service Bindestrich beispiel Punkt de e noch aktuell?,0.867
+held081,complaint_defect,Ich habe für Sie das Support-Ticket #324724 angelegt.,Ich habe für Sie das Support-Ticket Nummer drei zwei vier sieben zwei vier angelegt.,0.857
+held082,identification,"Ich habe Sie gefunden, Herr Wagner. Ist Ihre Telefonnummer noch die 040 1856222?","Ich habe Sie gefunden, Herr Wagner. Ist Ihre Telefonnummer noch die null vier null, eins acht fünf sechs zwei zwei zwei?",0.8
+held083,order_tracking,Die Sendung zu Bestellung 1147720 wurde in 3 Paketen verschickt.,Die Sendung zu Bestellung eins eins vier sieben sieben zwei null wurde in drei Paketen verschickt.,0.75
+held084,clarification,"Nur damit ich alles richtig notiere: Es geht um Bestellung 2215-657, korrekt?","Nur damit ich alles richtig notiere: Es geht um Bestellung zwei zwei eins fünf, sechs fünf sieben, korrekt?",0.833
+held085,appointment,Den Termin können Sie bis 19:20 Uhr am Vortag kostenlos absagen.,Den Termin können Sie bis neunzehn Uhr zwanzig am Vortag kostenlos absagen.,0.846
+held086,contact_info,Sie erreichen uns unter 030 5302119.,"Sie erreichen uns unter null drei null, fünf drei null zwei eins eins neun.",0.818
+held087,empathy,"Ich verstehe Ihren Ärger, Herr Schneider, und kümmere mich persönlich darum.","Ich verstehe Ihren Ärger, Herr Schneider, und kümmere mich persönlich darum.",0.833
+held088,goodbye,"Danke für Ihre Geduld, Herr Klein. Auf Wiederhören.","Danke für Ihre Geduld, Herr Klein. Auf Wiederhören.",0.778
+held089,account_contract,Ihr Vertrag läuft noch bis zum 6. Mai und verlängert sich danach um jeweils einen Monat.,Ihr Vertrag läuft noch bis zum sechsten Mai und verlängert sich danach um jeweils einen Monat.,0.882
+held090,billing_payment,Die offene Summe von 68 Euro können Sie bequem auf Rechnung begleichen.,Die offene Summe von achtundsechzig Euro können Sie bequem auf Rechnung begleichen.,0.846
+held091,goodbye,"Gern geschehen, Frau Hoffmann. Ich wünsche Ihnen ein schönes Wochenende.","Gern geschehen, Frau Hoffmann. Ich wünsche Ihnen ein schönes Wochenende.",0.818
+held092,billing_payment,"Wir haben Ihre Zahlung über 269,99 € am 12.06.2026 erhalten, vielen Dank.","Wir haben Ihre Zahlung über zweihundertneunundsechzig Euro neunundneunzig am zwölften Juni zweitausendsechsundzwanzig erhalten, vielen Dank.",0.706
+held093,returns_refunds,"Die Rückerstattung über 45,49 Euro wird in 10 Werktagen überwiesen.",Die Rückerstattung über fünfundvierzig Euro neunundvierzig wird in zehn Werktagen überwiesen.,0.833
+held094,billing_payment,"Der Betrag von 1.596,99 € wird am 23.5. per Überweisung abgebucht.",Der Betrag von eintausendfünfhundertsechsundneunzig Euro neunundneunzig wird am dreiundzwanzigsten Mai per Überweisung abgebucht.,0.588
+held095,billing_payment,"Die Versandkosten betragen 77 Euro, ab 50,09 Euro Bestellwert ist der Versand kostenlos.","Die Versandkosten betragen siebenundsiebzig Euro, ab fünfzig Euro neun Bestellwert ist der Versand kostenlos.",0.8
+held096,contact_info,Am Dienstag ist die Hotline ausnahmsweise nur bis 16:30 Uhr besetzt.,Am Dienstag ist die Hotline ausnahmsweise nur bis sechzehn Uhr dreißig besetzt.,0.714
+held097,returns_refunds,Für die Kaffeemaschine erstatten wir Ihnen den vollen Kaufpreis von 18 Euro.,Für die Kaffeemaschine erstatten wir Ihnen den vollen Kaufpreis von achtzehn Euro.,0.846
+held098,order_tracking,"Ich sehe gerade, dass Ihre Bestellung 1213-162 heute um 13:30 Uhr das Lager verlassen hat.","Ich sehe gerade, dass Ihre Bestellung eins zwei eins drei, eins sechs zwei heute um dreizehn Uhr dreißig das Lager verlassen hat.",0.9
+held099,returns_refunds,"Sie erhalten 838,99 € zurück, und zwar per PayPal, so wie Sie bezahlt haben.","Sie erhalten achthundertachtunddreißig Euro neunundneunzig zurück, und zwar per PayPal, so wie Sie bezahlt haben.",0.867

@@ -7,7 +7,7 @@ Endpoints (CLAUDE.md §3):
     GET  /                    -> frontend/index.html
     GET  /api/presets         -> 6 curated German customer-service sentences
     POST /api/tts/baseline    -> WAV from Piper (thorsten-medium / kerstin-low)
-    POST /api/tts/tiny        -> WAV from Tiny-Kundenservice DE (upstream apptor model until trained)
+    POST /api/tts/tiny        -> WAV from Tiny-Kundenservice DE (trained model; apptor fallback)
     GET  /api/health          -> engine status
     GET  /api/normalize       -> debug: normalized text + phonemes
 

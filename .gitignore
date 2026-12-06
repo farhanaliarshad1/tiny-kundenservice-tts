@@ -22,3 +22,4 @@ data/processed_dryrun*/
 data/teacher/references/candidates/
 *.log
 data/eval_samples/
+data/benchmarks/hard_failures/

@@ -10,6 +10,7 @@ Code and weights target **Apache-2.0**, like upstream.
 | Customer service (CS) | `data/raw/train_sentences.csv` (`source=project-frames`) | 1,850 | Written for this project in `scripts/01_generate_text.py`: 203 Sie-form frames in 13 categories, filled with fictional slot values | Apache-2.0 (project) |
 | Broad German | `data/raw/train_sentences.csv` (`source=common-voice-de-sentence-collector`) | 2,700 | Mozilla Common Voice German [`sentence-collector.txt`](https://github.com/common-voice/common-voice/blob/3acf94e65c97ea1409a070ade72f379e7caea7da/server/data/de/sentence-collector.txt), commit `3acf94e`. Filtered to 6–22 words, no digits, no acronyms, one sentence per 3-word prefix, then sampled with seed 2027 | **CC0-1.0** (`server/data/LICENSE`) |
 | Hard cases (held out) | `data/raw/hard_cases.csv` | 100 | Written for this project: 34 separate frames, separate seed | Apache-2.0 (project) |
+| Held-out CS benchmark (Session 4) | `data/raw/heldout_cs.csv` | 100 | Same CS frames as training, new seed (2026 + 424,242), every train/val/hard sentence excluded; built by `scripts/04_benchmark_eval.py heldout`. Never synthesized by the teacher or trained on. Closest training sentence (word-set Jaccard): median 0.80, max 1.00, because the frames are shared and digit words come from a small vocabulary (new numbers in known phrasing) | Apache-2.0 (project) |
 
 - **Splits:** 4,327 train / 223 val sentences, split by sentence (seed 2033).
 - **Hard cases are never synthesized or trained on.**
@@ -103,4 +104,6 @@ The total is 150 short of the ~4,500 target, because clips that failed twice are
 | apptor-tiny-tts German model, G2P | Apache-2.0 | Upstream baseline (`upstream/`, not redistributed) |
 | apptor Vocos (`apptor-vocos-de.int8.onnx`) | MIT | Optional post-filter |
 | tiny-voca (n4ze3m) | Apache-2.0 (code, weights) | Architecture and training recipe |
+| **Tiny-Kundenservice DE weights** (`models/tiny_kundenservice/tiny_kundenservice.onnx`) | Apache-2.0 | Fine-tuned from the apptor German weights (Apache-2.0) on the synthetic Qwen3-TTS data above (Apache-2.0 teacher). Uses the apptor G2P (Apache-2.0) at inference, not eSpeak NG |
+| faster-whisper `small` (Systran, MIT) | MIT | Evaluation only (Session 3 eval, Session 4 benchmark) |
 | Piper `de_DE-thorsten-medium`, `de_DE-kerstin-low` | see the voices' model cards | Baseline only |
