@@ -23,3 +23,4 @@ data/teacher/references/candidates/
 *.log
 data/eval_samples/
 data/benchmarks/hard_failures/
+data/benchmarks/hard_audio/

@@ -11,6 +11,7 @@ Runs on native Windows in the project .venv, with the same engine classes the Fa
            runs as in production). Speed = total audio / total pure inference time (X-Real-Time-Factor).
   wer      faster-whisper (small, int8, CPU) WER per configuration on the same 200 sentences,
            cached per sentence in data/benchmarks/wer_<config>.jsonl (resumable: rerun to continue).
+  verify   hard cases of the shipped model, synthesized once and scored with --model (DoD >= 90 % check).
   report   data/benchmarks/RESULTS.md (Markdown tables) + results.json.
   all      heldout, speed, wer, report.
 
@@ -320,6 +321,58 @@ def cmd_report(args) -> int:
     return 0
 
 
+# ---------------------------------------------------------------------------
+# Hard-case verification (Definition of Done: >= 90 % correct)
+# ---------------------------------------------------------------------------
+VERIFY_CONFIGS = ("tiny-M2", "tiny-F2")  # the shipped model (Vocos is optional and outside the budget)
+
+
+def cmd_verify(args) -> int:
+    """Synthesize every hard case once (saved), then score the same audio with one Whisper model.
+
+    A clip counts as correct when its WER is <= 10 % under the better of two readings of the
+    transcript: as written (Session 2 scoring), and after our own normalizer (so "089-2677912" and
+    "null acht neun, ..." compare equal when the digits match). Run once per Whisper model.
+    """
+    from faster_whisper import WhisperModel
+    from backend.phonemizer_worker import normalize_de
+    synth_mod = _load_script("synth", "02_synthesize_data.py")
+    hard = [{"set": "hard", **r} for r in csv.DictReader(open(HARD, encoding="utf-8"))]
+    audio_dir = OUT / "hard_audio"
+    missing = [(c, h) for c in VERIFY_CONFIGS for h in hard if not (audio_dir / c / f"{h['id']}.wav").exists()]
+    if missing:
+        eng = Engines(4, {"tiny"})
+        try:
+            for c, h in missing:
+                (audio_dir / c).mkdir(parents=True, exist_ok=True)
+                (audio_dir / c / f"{h['id']}.wav").write_bytes(eng.synth(c, h["text_raw"]).wav_bytes)
+        finally:
+            eng.close()
+        print(f"synthesized {len(missing)} clips into {audio_dir}", flush=True)
+    asr = WhisperModel(args.model, device="cpu", compute_type="int8", cpu_threads=args.whisper_threads)
+    tag = args.model.replace("/", "_")
+    configs = args.configs or list(VERIFY_CONFIGS)
+    rows = []
+    t0 = time.perf_counter()
+    for c in configs:
+        for h in hard:
+            wav = (audio_dir / c / f"{h['id']}.wav").read_bytes()
+            hyp = _transcribe(asr, wav)
+            w_raw = synth_mod.wer(h["text"], hyp)
+            w_norm = synth_mod.wer(h["text"], normalize_de(hyp)) if hyp else 1.0
+            rows.append({"config": c, "id": h["id"], "category": h["category"], "wer_raw": round(w_raw, 4),
+                         "wer_norm": round(w_norm, 4), "wer": round(min(w_raw, w_norm), 4),
+                         "ref": h["text"], "hyp": hyp})
+        print(f"  {c} done ({time.perf_counter() - t0:.0f} s)", flush=True)
+    for c in configs:
+        rs = [r for r in rows if r["config"] == c]
+        (OUT / f"verify_{tag}_{c}.jsonl").write_text(
+            "".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rs), encoding="utf-8")
+        ok = sum(r["wer"] <= 0.10 for r in rs)
+        print(f"{args.model} {c}: {ok}/{len(rs)} correct (<= 10 % WER), mean WER {100 * sum(r['wer'] for r in rs) / len(rs):.2f} %")
+    return 0
+
+
 def _os_name() -> str:
     if sys.platform == "win32":
         build = sys.getwindowsversion().build
@@ -351,6 +404,10 @@ def main() -> int:
     p.add_argument("--whisper-threads", type=int, default=8)
     p.add_argument("--max-minutes", type=float, default=0)
     sub.add_parser("report")
+    p = sub.add_parser("verify")
+    p.add_argument("--model", default="small", help="faster-whisper model, e.g. small or large-v3-turbo")
+    p.add_argument("--configs", nargs="+", choices=list(VERIFY_CONFIGS))
+    p.add_argument("--whisper-threads", type=int, default=8)
     p = sub.add_parser("all")
     p.add_argument("--n", type=int, default=100)
     p.add_argument("--force", action="store_true")
@@ -358,7 +415,7 @@ def main() -> int:
     if args.cmd == "all":
         a = argparse.Namespace(n=args.n, force=args.force, threads=[1, 4], configs=None, whisper_threads=8, max_minutes=0)
         return cmd_heldout(a) or cmd_speed(a) or cmd_wer(a) or cmd_report(a)
-    return {"heldout": cmd_heldout, "speed": cmd_speed, "wer": cmd_wer, "report": cmd_report}[args.cmd](args)
+    return {"heldout": cmd_heldout, "speed": cmd_speed, "wer": cmd_wer, "report": cmd_report, "verify": cmd_verify}[args.cmd](args)
 
 
 if __name__ == "__main__":

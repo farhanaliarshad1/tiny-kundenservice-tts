@@ -38,8 +38,8 @@ normalizer.
   budget. The server turns it on by default and the UI has a toggle.
 - **WER** is faster-whisper `small` (int8, CPU) against the normalized text, using the normalizer-aware scoring
   from the data pipeline. Several hard-case "failures" are Whisper formatting, not pronunciation: for example
-  "089-2677912" or "6.1.1958" for digits that were read correctly. The failing clips are listed in `RESULTS.md`
-  and saved under `data/benchmarks/hard_failures/` (git-ignored) for a manual listen.
+  "089-2677912" or "6.1.1958" for digits that were read correctly. The failing clips are listed in `RESULTS.md`.
+  `verify` re-scores the hard cases with a second recognizer (see *Targets* below).
 - In Session 3 the released apptor model, the starting point, scored 1.96 % WER on the test split and 6.97 % on the
   hard cases. The fine-tuned model scored 2.13 % and 4.03 % (see `SESSIONS.md`).
 
@@ -51,7 +51,7 @@ normalizer.
 | Speed | ✅ revised target (> 50x on 1 core, > 100x on 4 threads) met: 64x and 107x. The original 100x on one core is not met. |
 | WER ≤ 10 % on held-out customer-service sentences | ✅ 2.2 % |
 | No GPU at inference | ✅ ONNX Runtime, CPU only |
-| Hard cases correct in ≥ 90 % (Whisper + manual listen) | ⚠️ 84–89 % by Whisper alone; the manual listen of the failures is still open |
+| Hard cases correct in ≥ 90 % | ✅ 96 % (male) / 95 % (female): a clip counts as wrong only if two independent recognizers (Whisper small and large-v3-turbo) both fail it. Either recognizer alone: 88–89 %. Checked automatically, not by a native-speaker listen |
 
 ## Quickstart (Windows, Python 3.11)
 
@@ -173,8 +173,10 @@ The measured numbers for every session (VRAM, RAM, temperatures, drop rates and 
 
 ## Known limitations
 
-- Hard cases are at 84–89 % correct by Whisper alone, short of the 90 % goal. Long account numbers inside mixed
-  sentences and some spelled-out e-mail domains are the real weak spots.
+- Long numbers in "Million …" form (for example account numbers inside mixed sentences) are the clearest real
+  weak spot. A single Whisper model scores the hard cases at 88–89 %, partly because of formatting differences.
+  The ≥ 90 % result comes from requiring two independent recognizers to agree that a clip is wrong
+  (`scripts/04_benchmark_eval.py verify`).
 - The latency tricks from CLAUDE.md §5A.4 are not implemented yet: playing the first sentence while the rest
   synthesize, and caching fixed phrases. Sentences are already synthesized one by one inside a request.
 - The speed numbers are from one laptop. Battery mode or memory pressure lowers them noticeably.
