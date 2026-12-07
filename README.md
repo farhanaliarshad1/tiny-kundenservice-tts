@@ -9,6 +9,17 @@ in two stages: broad German, then about 1,700 customer-service sentences in calm
 is synthetic (two Qwen3-TTS voices designed from text descriptions). A strict German normalizer turns prices,
 dates, times, phone, ticket and order numbers, e-mail addresses and URLs into words before synthesis.
 
+## Demo
+
+[![Demo: Piper and Tiny-Kundenservice DE reading the same customer-service sentences](docs/demo.gif)](docs/demo.mp4)
+
+**[Watch the 45-second demo with sound (MP4)](docs/demo.mp4)**. The GIF above is silent.
+
+Recorded from the comparison app on a laptop CPU (Ryzen 7 7435HS, 4 threads, on battery): two preset sentences
+with Piper and Tiny side by side, then a typed sentence with an order number and a price. The numbers under each
+avatar are measured live for that request. Tiny runs with apptor's Vocos filter in this recording. To record it
+again, start the server and run `scripts/record_demo_video.py`.
+
 ## Benchmarks
 
 All numbers were measured on this machine with `scripts/04_benchmark_eval.py` (2026-12-06): AMD Ryzen 7 7435HS
@@ -106,41 +117,6 @@ PowerShell:
 Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/tts/tiny -ContentType "application/json" `
   -Body '{"text": "Ihr Ticket #482 ist angelegt.", "voice": "male"}' -OutFile antwort.wav
 ```
-
-### n8n (voice agents, phone support)
-
-Use an **HTTP Request** node that turns the text reply of the previous node (`$json.reply` here) into a WAV file
-in the binary property `data`. You can then pass it to a telephony, Telegram or storage node. Paste this into the
-n8n editor:
-
-```json
-{
-  "nodes": [
-    {
-      "name": "Tiny-Kundenservice TTS",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [0, 0],
-      "parameters": {
-        "method": "POST",
-        "url": "http://host.docker.internal:8000/api/tts/tiny",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ text: $json.reply, voice: 'female' }) }}",
-        "options": {
-          "response": { "response": { "responseFormat": "file", "outputPropertyName": "data" } }
-        }
-      }
-    }
-  ],
-  "connections": {}
-}
-```
-
-- If n8n runs in Docker, start uvicorn with `--host 0.0.0.0` and keep `host.docker.internal`. If n8n runs
-  directly on the same machine, use `http://localhost:8000`.
-- Replies over 400 characters must be split first, for example into sentences with a *Code* node. Short sentences
-  also give the lowest latency: the median is 39 ms per sentence on 4 threads.
 
 ## Licensing
 

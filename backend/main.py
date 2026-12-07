@@ -83,7 +83,7 @@ TELEMETRY_HEADERS = [
     "X-Frontend-Ms", "X-Engine-Mode", "X-Voice-Name", "X-Sample-Rate", "X-Vocos",
 ]
 app.add_middleware(
-    CORSMiddleware,  # lets n8n / other origins call the API and read telemetry
+    CORSMiddleware,  # lets other origins call the API and read telemetry
     allow_origins=["*"],
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
