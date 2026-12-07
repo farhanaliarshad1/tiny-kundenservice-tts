@@ -29,7 +29,7 @@ SRC = ROOT / "data" / "upstream_eval"
 DST = ROOT / "data" / "baseline_30"
 EXPECTED_SR = 24000  # upstream apptor-tiny-tts-de.json: sample_rate
 SILENCE_DB = -45.0
-WER_FAIL = 0.10  # CLAUDE.md §5C.12 threshold
+WER_FAIL = 0.10  # a clip above 10 % WER counts as failed
 
 
 def read_wav(path: Path) -> tuple[np.ndarray, int, int, int]:

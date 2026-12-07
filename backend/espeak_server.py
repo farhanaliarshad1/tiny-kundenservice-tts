@@ -1,4 +1,4 @@
-"""Long-lived eSpeak NG phonemizer process (GPL-3.0 boundary, CLAUDE.md §5A.2).
+"""Long-lived eSpeak NG phonemizer process (GPL-3.0 boundary).
 
 This is the only module that loads eSpeak NG (through Piper's ``espeakbridge``
 extension). The FastAPI server never imports it; ``PhonemizerWorker`` in

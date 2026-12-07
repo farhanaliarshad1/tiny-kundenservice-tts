@@ -63,7 +63,7 @@ SENTENCE_PAUSE_S = 0.18
 
 
 def configure_threads(num_threads: int) -> None:
-    """Pin math-library thread pools (CLAUDE.md §4A.2) before any session is created."""
+    """Pin math-library thread pools before any session is created."""
     os.environ.setdefault("OMP_NUM_THREADS", str(num_threads))
     os.environ.setdefault("MKL_NUM_THREADS", str(num_threads))
     if "torch" in sys.modules:  # only if something already imported torch; never import it here
@@ -256,7 +256,7 @@ def _load_apptor_frontend(upstream_dir: Path):
     if not g2p_path.exists():
         raise FileNotFoundError(
             f"Missing {g2p_path}. Download apptor/apptor-tiny-tts into {upstream_dir} "
-            "(see docs/MILESTONE0_REPORT.md)."
+            "(https://huggingface.co/apptor/apptor-tiny-tts)."
         )
     os.environ["APPTOR_G2P_MODEL"] = str(g2p_path)
     if str(upstream_dir) not in sys.path:

@@ -3,7 +3,7 @@
 Run from the project root:
     .venv\\Scripts\\python -m uvicorn backend.main:app --port 8000
 
-Endpoints (CLAUDE.md §3):
+Endpoints:
     GET  /                    -> frontend/index.html
     GET  /api/presets         -> 6 curated German customer-service sentences
     POST /api/tts/baseline    -> WAV from Piper (thorsten-medium / kerstin-low)
@@ -40,7 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend" / "index.html"
 NUM_THREADS = int(os.environ.get("TTS_NUM_THREADS", "4"))
 TINY_VOCOS_DEFAULT = os.environ.get("TINY_VOCOS", "1") != "0"
-MAX_TEXT_CHARS = 400  # CLAUDE.md §4
+MAX_TEXT_CHARS = 400
 
 PRESETS = [
     "Guten Tag, hier ist der Kundenservice. Mein Name ist Lena, wie kann ich Ihnen heute helfen?",
@@ -61,7 +61,7 @@ def presets_for(voice: str) -> list[str]:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Warm-load the phonemizer process and both engines once (CLAUDE.md §5A.1)."""
+    """Warm-load the phonemizer process and both engines once."""
     t0 = time.perf_counter()
     configure_threads(NUM_THREADS)
     phonemizer = PhonemizerWorker()
@@ -117,7 +117,7 @@ def health(request: Request) -> dict:
             "pid": request.app.state.phonemizer.pid,
             "alive": request.app.state.phonemizer.alive,
             "spawn_count": request.app.state.phonemizer.spawn_count,
-            # GPL-3.0 boundary (CLAUDE.md §5A.2): eSpeak must never be loaded into this process.
+            # GPL-3.0 boundary: eSpeak must never be loaded into this process.
             "espeak_in_server_process": "piper.espeakbridge" in sys.modules,
         },
         "engines": {

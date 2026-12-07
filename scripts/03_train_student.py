@@ -44,10 +44,10 @@ PROCESSED = ROOT / "data" / "processed"
 INIT = ROOT / "models" / "tiny_kundenservice" / "apptor_de_init.pt"
 ALIGNER = "facebook/wav2vec2-lv-60-espeak-cv-ft"
 SPLITS = ("train", "validation", "test")
-VRAM_LIMIT_GB = 7.2          # SESSIONS.md exit gate
+VRAM_LIMIT_GB = 7.2          # stay below the 8 GB card
 EFFECTIVE_FRAMES = 9000      # upstream default batch (frames per optimizer step)
 
-# Fine-tuning recipe (CLAUDE.md §5B.7, Session 3 plan). Steps for stage1/stage2 come from the benchmark.
+# Fine-tuning recipe. Steps for stage1/stage2 come from the benchmark.
 COMMON = ["--precision", "bf16", "--stream", "--max-seconds", "1e9", "--save-every", "500",
           "--log-every", "10", "--validation-size", "32", "--teacher-hold", "0", "--teacher-ramp", "1",
           "--lr-half-life", "1000000", "--warmup", "200"]
@@ -64,7 +64,7 @@ STAGES = {
 def env() -> dict:
     e = dict(os.environ)
     e["PYTHONPATH"] = str(ROOT / "third_party") + os.pathsep + e.get("PYTHONPATH", "")
-    e["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"   # CLAUDE.md §5B.6
+    e["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
     e.setdefault("HF_HUB_OFFLINE", "0")
     return e
 
@@ -232,7 +232,7 @@ def train_cmd(stage: str, out: Path, steps: int, batch_frames: int, accum: int, 
 
 
 def supervise(run_dir: Path, cmd: list[str], steps: int, max_restarts: int = 20) -> int:
-    """Run training, restart from last.pt after a crash (CLAUDE.md §5B.6)."""
+    """Run training, restart from last.pt after a crash."""
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "command.json").write_text(json.dumps(cmd, indent=1), encoding="utf-8")
     monitor = Monitor(run_dir)

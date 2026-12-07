@@ -6,7 +6,7 @@ Qwen3-TTS-12Hz-1.7B-Base clones them for every sentence (batches of 8, OOM halvi
 faster-whisper screens every clip, failures get one retry. Changes for this project:
 German text and Whisper (multilingual `small`), our normalizer-aware WER, a 10 % WER
 limit (upstream 15 %), -45 dBFS silence trimming, 24 kHz 16-bit mono WAV, clips over
-10 s dropped (CLAUDE.md §5B.6), drop statistics per category.
+10 s dropped, drop statistics per category.
 
 Runs in the separate teacher environment (CUDA PyTorch + qwen-tts):
   .venv-teacher\\Scripts\\python scripts\\02_synthesize_data.py design
@@ -44,16 +44,16 @@ from backend.phonemizer_worker import digits_to_words, normalize_de  # noqa: E40
 BASE_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-Base"
 DESIGN_MODEL = "Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign"
 TARGET_SR = 24000          # upstream apptor-tiny-tts-de.json sample_rate
-SILENCE_DB = -45.0         # CLAUDE.md §5C.11
+SILENCE_DB = -45.0
 TRIM_MARGIN_S = 0.02       # keep 20 ms around speech so onsets are not clipped
-MAX_SECONDS = 10.0         # CLAUDE.md §5B.6
-MAX_WER = 0.10             # CLAUDE.md §5C.12
+MAX_SECONDS = 10.0
+MAX_WER = 0.10
 PEAK = 0.95                # upstream
 REF_DIR = ROOT / "data" / "teacher" / "references"
 SENTENCES = ROOT / "data" / "raw" / "train_sentences.csv"
 HARD = ROOT / "data" / "raw" / "hard_cases.csv"
 
-# Voice descriptions for Qwen3-TTS VoiceDesign (CLAUDE.md §5C.10: warm, patient, professional).
+# Voice descriptions for Qwen3-TTS VoiceDesign (warm, patient, professional).
 VOICES = {
     "female": {
         "instruct": ("A warm, calm and patient female customer-service agent in her mid thirties, native German "
@@ -534,7 +534,7 @@ def main() -> int:
                    help="budget: clips x longest text per batch (846 = the benchmarked batch-6 worst case, "
                         "7.25 GB); limits long batches below --batch")
     s.add_argument("--voice-mode", choices=["both", "alternate"], default="alternate",
-                   help="alternate (default, CLAUDE.md §5C.9 ~4,500 clips): one voice per sentence, alternating; both: every sentence in both voices (upstream recipe)")
+                   help="alternate (default, ~4,500 clips): one voice per sentence, alternating; both: every sentence in both voices (upstream recipe)")
     s.add_argument("--max-new-tokens", type=int, default=400)  # 12 Hz codec: 400 tokens = 33 s
     r = sub.add_parser("report")
     r.add_argument("--root", default=str(ROOT / "data" / "processed"))

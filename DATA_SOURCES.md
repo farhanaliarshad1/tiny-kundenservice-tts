@@ -1,6 +1,6 @@
 # Data sources and provenance
 
-Everything used to build the Tiny-Kundenservice DE dataset, with licenses (CLAUDE.md §5D.13).
+Everything used to build the Tiny-Kundenservice DE dataset, with licenses.
 Code and weights target **Apache-2.0**, like upstream.
 
 ## 1. Text
@@ -43,7 +43,7 @@ Code and weights target **Apache-2.0**, like upstream.
 
 ## 3. Audio processing and filtering (`scripts/02_synthesize_data.py`)
 
-1. One voice per sentence, alternating female/male (`--voice-mode alternate`, CLAUDE.md §5C.9: about 4,500 clips). Upstream reads every sentence in both voices; `--voice-mode both` does that.
+1. One voice per sentence, alternating female/male (`--voice-mode alternate`, about 4,500 clips). Upstream reads every sentence in both voices; `--voice-mode both` does that.
 2. Resample to **24,000 Hz** (upstream `apptor-tiny-tts-de.json`), peak-normalize to 0.95, trim leading and trailing audio whose 10 ms RMS is below **-45 dBFS** (20 ms margin kept), and write **16-bit PCM mono WAV**.
 3. Reject clips that are empty, **longer than 10 s**, or have an implausible speaking rate.
 4. Transcribe with faster-whisper `small` (German, CPU int8) and reject clips with **WER > 10%**.
@@ -94,7 +94,7 @@ Dropped clips by category:
 | appointment | 186 | 1 (digits) | 0.5% |
 | clarification, empathy, goodbye, greeting | 78, 81, 63, 137 | 0 | 0% |
 
-The total is 150 short of the ~4,500 target, because clips that failed twice are dropped rather than replaced. The customer-service minimum of 1,700 (CLAUDE.md §5C.9) is met.
+The total is 150 short of the ~4,500 target, because clips that failed twice are dropped rather than replaced. The customer-service minimum of 1,700 is met.
 
 ## 5. Other components
 

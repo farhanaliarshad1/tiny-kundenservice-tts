@@ -52,9 +52,9 @@ normalizer.
   "089-2677912" or "6.1.1958" for digits that were read correctly. The failing clips are listed in `RESULTS.md`.
   `verify` re-scores the hard cases with a second recognizer (see *Targets* below).
 - In Session 3 the released apptor model, the starting point, scored 1.96 % WER on the test split and 6.97 % on the
-  hard cases. The fine-tuned model scored 2.13 % and 4.03 % (see `SESSIONS.md`).
+  hard cases. The fine-tuned model scored 2.13 % and 4.03 %.
 
-**Targets (CLAUDE.md):**
+**Targets:**
 
 | Target | Status |
 |---|---|
@@ -133,19 +133,16 @@ Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/tts/tiny -ContentT
 
 ## Reproducing the model
 
-The pipeline runs one stage at a time (CLAUDE.md §2). Stages 0–2 and 4 run on Windows; training runs in WSL2
+The pipeline runs one stage at a time. Stages 0–2 and 4 run on Windows; training runs in WSL2
 Ubuntu with CUDA PyTorch (`.venv-wsl`).
 
 | Step | Script | Notes |
 |---|---|---|
-| 0 | `scripts/00_run_upstream.py` | Run the released German model on 30 service sentences (`docs/upstream_gap_report.md`) |
+| 0 | `scripts/00_run_upstream.py` | Run the released German model on 30 service sentences and log where it fails |
 | 1 | `scripts/01_generate_text.py` | 1,850 customer-service + 2,700 Common Voice (CC0) sentences, 100 hard cases |
 | 2 | `scripts/02_synthesize_data.py` | Qwen3-TTS teacher (two synthetic voices), -45 dB trim, 24 kHz, faster-whisper filter (WER > 10 % dropped) → 4,350 clips, 4.4 h |
 | 3 | `scripts/03_train_student.py` | `prepare`, `annotate`, `bench`, `overfit`, `stage1`, `stage2`, `eval`. bf16, streaming, 500-step checkpoints, supervisor with automatic resume. Export: `python -m tiny_voca.export --optimized` (vendored, patched tiny-voca in `third_party/`) |
 | 4 | `scripts/04_benchmark_eval.py` | `heldout`, `speed`, `wer`, `report` (this README's table) |
-
-The measured numbers for every session (VRAM, RAM, temperatures, drop rates and WER per checkpoint) are logged in
-[`SESSIONS.md`](SESSIONS.md).
 
 ## Known limitations
 
@@ -153,6 +150,6 @@ The measured numbers for every session (VRAM, RAM, temperatures, drop rates and 
   weak spot. A single Whisper model scores the hard cases at 88–89 %, partly because of formatting differences.
   The ≥ 90 % result comes from requiring two independent recognizers to agree that a clip is wrong
   (`scripts/04_benchmark_eval.py verify`).
-- The latency tricks from CLAUDE.md §5A.4 are not implemented yet: playing the first sentence while the rest
+- Two latency tricks are not implemented yet: playing the first sentence while the rest
   synthesize, and caching fixed phrases. Sentences are already synthesized one by one inside a request.
 - The speed numbers are from one laptop. Battery mode or memory pressure lowers them noticeably.

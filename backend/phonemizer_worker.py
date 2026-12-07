@@ -3,15 +3,15 @@
 Two building blocks used by both TTS engines:
 
 * ``normalize_de(text)`` turns written customer-service German into speakable
-  words (CLAUDE.md §4C.4): currencies, times, dates, percentages, decimals,
+  words: currencies, times, dates, percentages, decimals,
   ticket / order / customer numbers (read digit by digit), phone numbers and
   common abbreviations.
 
 * ``PhonemizerWorker`` starts eSpeak NG exactly once as a **separate, long-lived
   process** (``backend/espeak_server.py``) and talks to it over a stdin/stdout
-  pipe. eSpeak NG is GPL-3.0, so it is never loaded into the server process
-  (CLAUDE.md §5A.2). Access is serialized with a lock. Create the worker in the
-  FastAPI lifespan hook, never inside a request (§5A.1).
+  pipe. eSpeak NG is GPL-3.0, so it is never loaded into the server process.
+  Access is serialized with a lock. Create the worker in the FastAPI lifespan
+  hook, never inside a request.
 """
 
 from __future__ import annotations

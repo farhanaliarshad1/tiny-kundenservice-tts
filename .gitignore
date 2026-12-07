@@ -24,3 +24,10 @@ data/teacher/references/candidates/
 data/eval_samples/
 data/benchmarks/hard_failures/
 data/benchmarks/hard_audio/
+
+# Claude Code workflow files: kept locally, never committed
+CLAUDE.md
+SESSIONS.md
+.claude/
+docs/MILESTONE0_REPORT.md
+docs/upstream_gap_report.md

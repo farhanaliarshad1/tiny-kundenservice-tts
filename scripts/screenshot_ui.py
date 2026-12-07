@@ -1,4 +1,4 @@
-"""Visual check of the comparison UI (CLAUDE.md §4): desktop + mobile, idle + speaking.
+"""Visual check of the comparison UI: desktop + mobile, idle + speaking.
 
 Requires the server on http://localhost:8000 and `pip install playwright && playwright install chromium`.
 

@@ -1,4 +1,4 @@
-"""Hard-case test set for the German customer-service normalizer (CLAUDE.md §5C.8).
+"""Hard-case test set for the German customer-service normalizer.
 
 Run: .venv\\Scripts\\python -m unittest discover -s tests -v
 """
