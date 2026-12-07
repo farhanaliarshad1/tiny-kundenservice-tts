@@ -6,7 +6,7 @@
 
 <p align="center">
   A German customer-service voice in 21.4 MB that runs on a laptop CPU.<br>
-  <a href="#demo">Demo</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#quickstart">Quickstart</a> · <a href="#api">API</a>
+  <a href="https://tiny-kundenservice-de.vercel.app"><b>Project page</b></a> · <a href="#demo">Demo</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#quickstart">Quickstart</a> · <a href="#api">API</a>
 </p>
 
 ---
