@@ -32,6 +32,12 @@ HARD_CASES = [
     # ticket, order, customer, tracking codes: digit by digit
     ("Ticket #482", "Ticket Nummer vier acht zwei"),
     ("Support-Ticket #482", "Support-Ticket Nummer vier acht zwei"),
+    # "#" must not add a second "Nummer" when the text already says it
+    ("#51562", "Nummer fünf eins fünf sechs zwei"),
+    ("Nummer #51562", "Nummer fünf eins fünf sechs zwei"),
+    ("Nr. #51562", "Nummer fünf eins fünf sechs zwei"),
+    ("Kundennummer #51562", "Kundennummer fünf eins fünf sechs zwei"),
+    ("Paketnummer #51562", "Paketnummer fünf eins fünf sechs zwei"),
     ("Bestellung mit der Nummer 48213", "Bestellung mit der Nummer vier acht zwei eins drei"),
     ("Die Bestellnummer lautet 4821-337.", "Die Bestellnummer lautet vier acht zwei eins, drei drei sieben."),
     ("Kundennummer KD-2024-118", "Kundennummer ka de, zwei null zwei vier, eins eins acht"),

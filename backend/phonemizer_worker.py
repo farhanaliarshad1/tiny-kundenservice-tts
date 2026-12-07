@@ -279,10 +279,22 @@ def _code(m: re.Match) -> str:
         return f"{keyword} {glue} {digits_to_words(code)}"
     if glue.lower().startswith("nr"):
         glue = "Nummer"
-    if sep == "#" and not glue:
+    # "#" is read as "Nummer", unless the text already says it ("Nummer #51562",
+    # "Kundennummer #51562"), otherwise the voice says "Nummer Nummer".
+    if sep == "#" and not glue and not keyword.lower().endswith("nummer"):
         glue = "Nummer"
     prefix = f"{keyword} {glue}".strip()
     return f"{prefix} {digits_to_words(code)}"
+
+
+def _hash_code(m: re.Match) -> str:
+    # A "#" code after a word the keyword list does not know, e.g. "Paketnummer #51562".
+    # Same rule as in _code: only say "Nummer" if the word before it doesn't already.
+    before = m.string[: m.start()].rstrip()
+    spoken = digits_to_words(m.group(1))
+    if re.search(r"nummer:?$", before, re.I):
+        return spoken
+    return f"Nummer {spoken}"
 
 
 def normalize_de(text: str) -> str:
@@ -299,7 +311,7 @@ def normalize_de(text: str) -> str:
 
     # Codes first so their digits are read one by one, never as a cardinal.
     t = _CODE_RE.sub(_code, t)
-    t = _HASH_CODE_RE.sub(lambda m: f"Nummer {digits_to_words(m.group(1))}", t)
+    t = _HASH_CODE_RE.sub(_hash_code, t)
     t = _PHONE_RE.sub(_phone, t)
     t = re.sub(rf"\b({_WEEKDAYS})\s?-\s?({_WEEKDAYS})\b", r"\1 bis \2", t)
 
