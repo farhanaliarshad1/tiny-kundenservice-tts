@@ -1,108 +1,128 @@
-# Tiny-Kundenservice DE
+<p align="center">
+  <img src="docs/logo.svg" width="120" alt="Tiny-Kundenservice DE logo: a hummingbird">
+</p>
 
-A small, CPU-only **German customer-service text-to-speech model** (21.4 MB ONNX, two voices) and a
-side-by-side comparison web app against Piper `de_DE-thorsten-medium`.
+<h1 align="center">Tiny-Kundenservice DE</h1>
 
-The model keeps the [tiny-voca](https://github.com/n4ze3m/tiny-voca) architecture (about 4.5M parameters) and
-is fine-tuned from the German retrain [`apptor/apptor-tiny-tts`](https://huggingface.co/apptor/apptor-tiny-tts)
-in two stages: broad German, then about 1,700 customer-service sentences in calm *Sie*-form. The training audio
-is synthetic (two Qwen3-TTS voices designed from text descriptions). A strict German normalizer turns prices,
-dates, times, phone, ticket and order numbers, e-mail addresses and URLs into words before synthesis.
+<p align="center">
+  A German customer-service voice in 21.4 MB that runs on a laptop CPU.<br>
+  <a href="#demo">Demo</a> · <a href="#benchmarks">Benchmarks</a> · <a href="#quickstart">Quickstart</a> · <a href="#api">API</a>
+</p>
+
+---
+
+Most small German text-to-speech voices sound like someone reading an audiobook. A support line needs
+something different: a calm, polite voice in the *Sie* form that reads prices, dates and order numbers the way
+a person would say them on the phone.
+
+Tiny-Kundenservice DE is a small text-to-speech model built for exactly that. It has two voices (male and female),
+needs no GPU, and generates speech about 100 times faster than real time on four CPU threads. A comparison web
+app plays it next to Piper `de_DE-thorsten-medium`, a well-known open German voice that is three times the size.
+
+The model keeps the [tiny-voca](https://github.com/n4ze3m/tiny-voca) architecture (about 4.5M parameters) and is
+fine-tuned from the German retrain [apptor-tiny-tts](https://huggingface.co/apptor/apptor-tiny-tts) in two stages:
+first on broad German, then on about 1,850 customer-service sentences. All training audio is synthetic, spoken
+by two voices designed with Qwen3-TTS from text descriptions.
+
+Before any text reaches the model, a German normalizer writes out everything a voice could trip over:
+
+| Written | Spoken |
+|---|---|
+| 14,90 € | vierzehn Euro neunzig |
+| 15:30 Uhr | fünfzehn Uhr dreißig |
+| Ticket #482 | Ticket Nummer vier acht zwei |
+| 0800 702 2047 | null acht null null, sieben null zwei, zwei null vier sieben |
+
+It also handles dates, ordinals, percentages, abbreviations such as *z. B.* and *Nr.*, e-mail addresses and URLs.
 
 ## Demo
 
-[![Demo: Piper and Tiny-Kundenservice DE reading the same customer-service sentences](docs/demo.gif)](docs/demo.mp4)
+[![Piper and Tiny-Kundenservice DE reading the same customer-service sentences](docs/demo.gif)](docs/demo.mp4)
 
-**[Watch the 45-second demo with sound (MP4)](docs/demo.mp4)**. The GIF above is silent.
+The GIF is silent. **[Watch the 45-second version with sound (MP4)](docs/demo.mp4).**
 
-Recorded from the comparison app on a laptop CPU (Ryzen 7 7435HS, 4 threads, on battery): two preset sentences
-with Piper and Tiny side by side, then a typed sentence with an order number and a price. The numbers under each
-avatar are measured live for that request. Tiny runs with apptor's Vocos filter in this recording. To record it
-again, start the server and run `scripts/record_demo_video.py`.
+It was recorded from the comparison app on a laptop CPU (Ryzen 7 7435HS, 4 threads, on battery). Piper and Tiny
+read two preset sentences side by side, followed by a typed sentence with an order number and a price. The
+timings under each avatar are measured live for that request. To record it again, start the server and run
+`scripts/record_demo_video.py`.
 
 ## Benchmarks
 
-All numbers were measured on this machine with `scripts/04_benchmark_eval.py` (2026-12-06): AMD Ryzen 7 7435HS
-laptop CPU, Windows 11, onnxruntime 1.32.0, on AC power with the High performance power plan. Full output:
-[`data/benchmarks/RESULTS.md`](data/benchmarks/RESULTS.md).
+Measured with `scripts/04_benchmark_eval.py` on 2026-12-06. The setup was an AMD Ryzen 7 7435HS laptop on
+Windows 11 with onnxruntime 1.32.0, plugged in and on the High performance power plan. The full output,
+including every failed sentence, is in [`data/benchmarks/RESULTS.md`](data/benchmarks/RESULTS.md).
 
-**Test set:** 100 held-out customer-service sentences (`data/raw/heldout_cs.csv`, new sentences from the
-training templates, never trained on) and 100 hard cases (`data/raw/hard_cases.csv`: prices, dates, times, phone,
-ticket and order numbers, e-mail, URLs, abbreviations). Both engines get the raw text and run it through the same
-normalizer.
+The test set has two parts, and neither was used in training. The first is 100 held-out customer-service
+sentences. The second is 100 hard cases: prices, dates, times, phone numbers, ticket and order numbers, e-mail
+addresses, URLs and abbreviations. Both engines get the same raw text and the same normalizer.
 
-| Configuration | Model size | Speed, 1 core | Speed, 4 threads | Median latency (4 thr.) | WER held-out | WER hard cases | Hard cases ≤ 10 % WER |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Piper thorsten-medium (male) | 63.2 MB | 12.3x | 22.8x | 209 ms | 3.84 % | 5.26 % | 76 / 100 |
-| Piper kerstin-low (female) | 63.1 MB | 16.3x | 31.4x | 163 ms | 6.04 % | 10.61 % | 59 / 100 |
-| **Tiny-Kundenservice, male (M2)** | **21.4 MB** | **64.3x** | **107.0x** | **39 ms** | 2.26 % | 4.01 % | 84 / 100 |
-| **Tiny-Kundenservice, female (F2)** | **21.4 MB** | **63.6x** | **106.8x** | **39 ms** | 2.16 % | 3.43 % | 89 / 100 |
-| Tiny-Kundenservice M2 + Vocos | 38.0 MB | 26.9x | 54.8x | 80 ms | 2.06 % | 3.36 % | 85 / 100 |
-| Tiny-Kundenservice F2 + Vocos | 38.0 MB | 24.2x | 54.2x | 81 ms | 2.64 % | 3.67 % | 86 / 100 |
+| Configuration | Size | 1 core | 4 threads | Median latency | WER held-out | WER hard cases |
+|---|---:|---:|---:|---:|---:|---:|
+| Piper thorsten-medium (male) | 63.2 MB | 12.3x | 22.8x | 209 ms | 3.84 % | 5.26 % |
+| Piper kerstin-low (female) | 63.1 MB | 16.3x | 31.4x | 163 ms | 6.04 % | 10.61 % |
+| **Tiny-Kundenservice, male** | **21.4 MB** | **64.3x** | **107.0x** | **39 ms** | 2.26 % | 4.01 % |
+| **Tiny-Kundenservice, female** | **21.4 MB** | **63.6x** | **106.8x** | **39 ms** | 2.16 % | 3.43 % |
+| Tiny male + Vocos filter | 38.0 MB | 26.9x | 54.8x | 80 ms | 2.06 % | 3.36 % |
+| Tiny female + Vocos filter | 38.0 MB | 24.2x | 54.2x | 81 ms | 2.64 % | 3.67 % |
 
-- **Speed** is total audio duration divided by pure ONNX inference time: the `X-Real-Time-Factor` header, where
-  higher is faster. "1 core" means `intra_op_num_threads=1` with the process pinned to one logical core.
-  Normalization and phonemization are excluded; they took 1.2–1.6 ms per sentence on average (10 ms in the first
-  Tiny run, while caches were still warming up).
-- **Model size** is the synthesis weights only. The apptor G2P model (12.4 MB) is a separate front end, just as
-  eSpeak NG is for Piper. **Vocos** is an optional MIT-licensed post-filter (16.7 MB) and is outside the 25 MB
-  budget. The server turns it on by default and the UI has a toggle.
-- **WER** is faster-whisper `small` (int8, CPU) against the normalized text, using the normalizer-aware scoring
-  from the data pipeline. Several hard-case "failures" are Whisper formatting, not pronunciation: for example
-  "089-2677912" or "6.1.1958" for digits that were read correctly. The failing clips are listed in `RESULTS.md`.
-  `verify` re-scores the hard cases with a second recognizer (see *Targets* below).
-- In Session 3 the released apptor model, the starting point, scored 1.96 % WER on the test split and 6.97 % on the
-  hard cases. The fine-tuned model scored 2.13 % and 4.03 %.
+How to read the table:
 
-**Targets:**
+- **Speed** is seconds of audio produced per second of computing, so 107x means one minute of speech takes about
+  0.56 seconds. Only the model itself is timed. Text normalization and pronunciation lookup add about 1.2 to
+  1.6 ms per sentence. "1 core" means one thread, with the process pinned to one logical core.
+- **Size** counts the voice model only. The pronunciation model (apptor G2P, 12.4 MB) is a separate front end,
+  just as eSpeak NG is for Piper. **Vocos** is an optional MIT-licensed filter (16.7 MB) that smooths the sound.
+  The server turns it on by default, and the web app has a switch for it.
+- **WER** (word error rate) is measured by transcribing the audio with faster-whisper `small` and comparing the
+  transcript with the input text. Lower is better.
 
-| Target | Status |
-|---|---|
-| < 25 MB model, two voices | ✅ 21.4 MB, male + female |
-| Speed | ✅ revised target (> 50x on 1 core, > 100x on 4 threads) met: 64x and 107x. The original 100x on one core is not met. |
-| WER ≤ 10 % on held-out customer-service sentences | ✅ 2.2 % |
-| No GPU at inference | ✅ ONNX Runtime, CPU only |
-| Hard cases correct in ≥ 90 % | ✅ 96 % (male) / 95 % (female): a clip counts as wrong only if two independent recognizers (Whisper small and large-v3-turbo) both fail it. Either recognizer alone: 88–89 %. Checked automatically, not by a native-speaker listen |
+Some hard-case "errors" come from how Whisper formats its transcript, not from wrong pronunciation. For
+example, it writes "6.1.1958" for a case number that was read correctly digit by digit. To separate the two, a
+clip counts as wrong only if two independent recognizers (Whisper `small` and `large-v3-turbo`) both fail it.
+By that measure, 96 of 100 hard cases are correct for the male voice and 95 for the female voice. Either
+recognizer alone gives 88 to 89. Nobody has checked these clips with a native-speaker listen yet.
 
-## Quickstart (Windows, Python 3.11)
+For comparison, the released apptor model that training started from scored 1.96 % WER on the test sentences
+and 6.97 % on the hard cases. After fine-tuning it scores 2.13 % and 4.03 % (Whisper `small`, 20 test sentences
+and the same 100 hard cases). General German stayed about the same, and numbers and codes got clearly better.
+
+## Quickstart
+
+Windows, Python 3.11:
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\pip install -r requirements.txt
-.venv\Scripts\python scripts\00_download_piper_voices.py           # Piper baseline voices -> models\piper\
+.venv\Scripts\python scripts\00_download_piper_voices.py
 
-# apptor German front end (G2P), Vocos filter and fallback model -> upstream\apptor-tiny-tts\
+# apptor German front end (G2P), Vocos filter and fallback model
 git lfs install
 git clone https://huggingface.co/apptor/apptor-tiny-tts upstream\apptor-tiny-tts
 
 .venv\Scripts\python -m uvicorn backend.main:app --port 8000
 ```
 
-Open <http://localhost:8000>. Pick one of the six preset sentences or type your own, choose *Männlich* or
-*Weiblich*, and compare both engines. The page shows the measured synthesis time, real-time factor and model size
-for every response.
+Open <http://localhost:8000>, pick one of the six preset sentences or type your own, choose *Männlich* or
+*Weiblich*, and listen to both engines. Every reply shows its measured synthesis time, speed and model size.
 
-**Trained weights:** `models/tiny_kundenservice/tiny_kundenservice.onnx` is not committed to git (only its
-`.json` metadata is). Place the exported file there, or rebuild it with the pipeline below. Without it,
-`/api/tts/tiny` falls back to the released apptor model and reports `X-Engine-Mode: upstream`.
+The trained weights (`models/tiny_kundenservice/tiny_kundenservice.onnx`) are not in git. Only their `.json`
+metadata is. Put the exported file in that folder, or rebuild it with the pipeline below. Without it, the
+server falls back to the released apptor model and sends the header `X-Engine-Mode: upstream`.
 
-Environment variables: `TTS_NUM_THREADS` (default 4) and `TINY_VOCOS=0` to turn the Vocos filter off by default.
+Two environment variables change the defaults: `TTS_NUM_THREADS` (default 4) and `TINY_VOCOS=0` to start with
+the Vocos filter off.
 
 ## API
 
-| Method | Path | Description |
+| Method | Path | Returns |
 |---|---|---|
-| `GET` | `/` | Comparison UI |
-| `GET` | `/api/presets` | Six German customer-service test sentences (plus a per-voice variant of the greeting) |
+| `GET` | `/` | The comparison web app |
+| `GET` | `/api/presets` | Six German customer-service test sentences |
 | `POST` | `/api/tts/baseline` | WAV from Piper (`thorsten-medium` male, `kerstin-low` female) |
 | `POST` | `/api/tts/tiny` | WAV from Tiny-Kundenservice DE |
 
-Body: `{"text": "...", "voice": "male" | "female", "vocos": true | false}`. `vocos` is optional and only used by
-`/tiny`. Empty text and text over 400 characters are rejected with 422.
-
-Every TTS response is `audio/wav` (16-bit PCM mono) with these headers, also exposed through CORS:
-`X-Inference-Ms`, `X-Audio-Duration-Ms`, `X-Real-Time-Factor` (= audio ms / inference ms), `X-Model-Size-Mb`,
-plus `X-Frontend-Ms`, `X-Engine-Mode`, `X-Voice-Name`, `X-Sample-Rate` and `X-Vocos`.
+The request body is `{"text": "...", "voice": "male" | "female", "vocos": true | false}`. `vocos` is optional
+and only applies to `/tiny`. Empty text and text longer than 400 characters are rejected with status 422.
 
 ```bash
 curl -s -X POST http://localhost:8000/api/tts/tiny \
@@ -111,45 +131,54 @@ curl -s -X POST http://localhost:8000/api/tts/tiny \
   -D - -o antwort.wav
 ```
 
-PowerShell:
-
 ```powershell
 Invoke-WebRequest -Method Post -Uri http://localhost:8000/api/tts/tiny -ContentType "application/json" `
   -Body '{"text": "Ihr Ticket #482 ist angelegt.", "voice": "male"}' -OutFile antwort.wav
 ```
 
-## Licensing
+Every response is a 16-bit mono WAV. It comes with timing headers, which are also exposed through CORS:
+`X-Inference-Ms`, `X-Audio-Duration-Ms`, `X-Real-Time-Factor` (audio ms divided by inference ms), `X-Model-Size-Mb`,
+`X-Frontend-Ms`, `X-Engine-Mode`, `X-Voice-Name`, `X-Sample-Rate` and `X-Vocos`.
 
-- **Code and the Tiny-Kundenservice DE weights:** Apache-2.0. The weights are fine-tuned from apptor-tiny-tts
-  (Apache-2.0) on synthetic data from Qwen3-TTS (Apache-2.0). Details for every dataset, model and tool are in
-  [`DATA_SOURCES.md`](DATA_SOURCES.md).
-- **Vocos filter** (`apptor-vocos-de.int8.onnx`): MIT, optional, not redistributed here.
-- **eSpeak NG is GPL-3.0.** It is used only for the Piper *baseline*, through the data that `piper-tts` ships.
-  It runs as a **separate, long-lived process** (`backend/espeak_server.py`), started once at server start and
-  reused over a stdin/stdout pipe. It is never linked into or imported by the model code. The Tiny-Kundenservice
-  model does not use eSpeak NG at all: it uses the apptor G2P model (Apache-2.0). If you remove the Piper baseline,
-  no GPL component remains in the serving path.
-- Piper voices: see their model cards on Hugging Face (`rhasspy/piper-voices`).
+## How the model was built
 
-## Reproducing the model
+The pipeline runs one stage at a time. Stages 0 to 2 and 4 run on Windows. Training runs in WSL2 Ubuntu with
+CUDA PyTorch on an 8 GB laptop GPU.
 
-The pipeline runs one stage at a time. Stages 0–2 and 4 run on Windows; training runs in WSL2
-Ubuntu with CUDA PyTorch (`.venv-wsl`).
-
-| Step | Script | Notes |
-|---|---|---|
-| 0 | `scripts/00_run_upstream.py` | Run the released German model on 30 service sentences and log where it fails |
-| 1 | `scripts/01_generate_text.py` | 1,850 customer-service + 2,700 Common Voice (CC0) sentences, 100 hard cases |
-| 2 | `scripts/02_synthesize_data.py` | Qwen3-TTS teacher (two synthetic voices), -45 dB trim, 24 kHz, faster-whisper filter (WER > 10 % dropped) → 4,350 clips, 4.4 h |
-| 3 | `scripts/03_train_student.py` | `prepare`, `annotate`, `bench`, `overfit`, `stage1`, `stage2`, `eval`. bf16, streaming, 500-step checkpoints, supervisor with automatic resume. Export: `python -m tiny_voca.export --optimized` (vendored, patched tiny-voca in `third_party/`) |
-| 4 | `scripts/04_benchmark_eval.py` | `heldout`, `speed`, `wer`, `report` (this README's table) |
+0. **`scripts/00_run_upstream.py`** runs the released German model on 30 service sentences and logs where it
+   fails.
+1. **`scripts/01_generate_text.py`** writes the text: 1,850 customer-service sentences, 2,700 Common Voice
+   sentences (CC0) and 100 hard cases.
+2. **`scripts/02_synthesize_data.py`** creates the training audio:
+   - The two Qwen3-TTS voices read every sentence.
+   - Silence below -45 dB is trimmed and the audio is resampled to 24 kHz.
+   - faster-whisper checks every clip and drops it above 10 % WER. That kept 4,350 of 4,550 clips, or 4.4 hours.
+3. **`scripts/03_train_student.py`** trains in two stages, broad German and then customer service. It uses
+   bf16, streams audio from disk, checkpoints every 500 steps and resumes automatically after a crash. Export
+   runs through the vendored tiny-voca in `third_party/`: `python -m tiny_voca.export --optimized`.
+4. **`scripts/04_benchmark_eval.py`** builds the held-out set and measures speed, size and WER for the table
+   above.
 
 ## Known limitations
 
-- Long numbers in "Million …" form (for example account numbers inside mixed sentences) are the clearest real
-  weak spot. A single Whisper model scores the hard cases at 88–89 %, partly because of formatting differences.
-  The ≥ 90 % result comes from requiring two independent recognizers to agree that a clip is wrong
-  (`scripts/04_benchmark_eval.py verify`).
-- Two latency tricks are not implemented yet: playing the first sentence while the rest
-  synthesize, and caching fixed phrases. Sentences are already synthesized one by one inside a request.
-- The speed numbers are from one laptop. Battery mode or memory pressure lowers them noticeably.
+- **Long numbers** are the clearest weak spot. Account numbers read as "drei Millionen siebenhundert…" inside
+  long sentences are the failures that are real pronunciation problems rather than transcript formatting.
+- **The male voice** can sound slightly buzzy. A Vocos filter fine-tuned on the male voice
+  (`scripts/05_vocos_finetune.py`) is in progress. It is not yet better on word error rate (3.45 % vs 3.36 % on
+  the hard cases), so the published numbers and the demo use apptor's filter.
+- **Two latency tricks are not built yet:** playing the first sentence while the rest are still being
+  generated, and caching fixed phrases such as the greeting. Long texts are already split into sentences inside
+  each request.
+- **Speed was measured on one laptop.** Battery mode or low free memory lowers it noticeably.
+
+## License
+
+- **Code and model weights:** Apache-2.0. The weights are fine-tuned from apptor-tiny-tts (Apache-2.0) on
+  synthetic audio from Qwen3-TTS (Apache-2.0). Every dataset, model and tool is listed with its license in
+  [`DATA_SOURCES.md`](DATA_SOURCES.md).
+- **Vocos filter** (`apptor-vocos-de.int8.onnx`): MIT, optional, and not redistributed here.
+- **eSpeak NG (GPL-3.0)** is used only by the Piper baseline. It runs as a separate, long-lived process
+  (`backend/espeak_server.py`) and talks to the server over a pipe. It is never linked into or imported by the
+  model code. Tiny-Kundenservice DE does not use it at all, so removing the Piper baseline leaves no GPL code
+  in the serving path.
+- **Piper voices:** see their model cards at [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices).
