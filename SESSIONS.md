@@ -15,6 +15,7 @@
 - [x] **Session 2 (WINDOWS / COLAB):** 4,500-clip German customer-service dataset + Whisper WER filter (`DONE`)
 - [x] **Session 3 (WSL2_UBUNTU):** RTX 4060 8 GB two-stage training + ONNX export `<25 MB` (`DONE`)
 - [x] **Session 4 (WINDOWS):** Single-core & 4-core CPU benchmarks, `hard_cases.csv` WER & `README.md` (`DONE`)
+- [ ] **Session 5 (WSL2_UBUNTU + WINDOWS):** Vocos post-filter fine-tuned on our voices (male buzz fix) (`READY`)
 
 ---
 
@@ -98,6 +99,24 @@
   - [x] All `CLAUDE.md` Section 7 Definition-of-Done checks verified with real measurements. (The hard-case check was verified with two independent recognizers instead of a native-speaker listen; see the log.)
   - [x] `SESSIONS.md` updated (`Session 4 -> [x] DONE`).
   - [x] Git commit created (`docs(m4): measured CPU/WER benchmarks and n8n integration guide`).
+
+---
+
+## Session 5 — Vocos Post-Filter Fine-Tune for Our Voices
+- **Environment:** `WSL2_UBUNTU` (training) + `WINDOWS` (ONNX, server, listening check)
+- **Status:** `READY`
+- **Why:** user listening test (2026-12-06): the male voice sounds buzzy ("dubbing") without Vocos (A) and still with apptor's Vocos (B); apptor's own model + Vocos (D) and our teacher audio (E) are clean, and the female voice is fine. apptor's Vocos was fine-tuned on apptor's two voices (input: tiny-voca teacher-forced waveform, target: recording), so it does not fit our M2 voice.
+- **Tasks:**
+  1. Read the official Vocos repo (gemelo-ai/vocos, MIT): model, feature extractor, discriminators, losses, training loop. Adapt; do not invent APIs.
+  2. Build training pairs: stage-2 model teacher-forced waveform (input) ↔ teacher recording (target) for every train clip; streamed from disk.
+  3. Fine-tune from `apptor-tiny-tts-vocos-de.pt` (bf16, checkpoints + auto-resume, short benchmark before any long run).
+  4. Check: male/female A–E listening page with the new filter, measured buzz metrics, Whisper WER (must not get worse).
+  5. Export to ONNX (same interface as `apptor-vocos-de.int8.onnx`, int8), wire into the backend, re-run the Vocos rows of the benchmark.
+- **Hard Exit Gate:**
+  - [ ] User confirms the male voice with the new filter no longer sounds buzzy.
+  - [ ] Whisper WER of Tiny + new Vocos on held-out and hard cases not worse than with apptor's Vocos.
+  - [ ] New Vocos ONNX works in FastAPI on Windows; benchmark rows updated in `README.md`.
+  - [ ] `SESSIONS.md` updated and git commit created (`feat(m5): Vocos post-filter fine-tuned on our voices`).
 
 ---
 
