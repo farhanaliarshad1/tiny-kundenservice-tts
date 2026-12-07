@@ -15,7 +15,9 @@ Runs a tiny-voca-architecture German model through ONNX Runtime:
 * our customer-service normalizer (``normalize_de``) first,
 * then the apptor letter-to-sound model (``apptor-g2p-de.onnx``, no eSpeak NG),
 * then the TTS model (24 kHz, voices F2/M2),
-* then, optionally, the Vocos filter (``apptor-vocos-de.int8.onnx``).
+* then, optionally, a Vocos filter: for the male voice our fine-tuned
+  ``tiny_kundenservice_vocos_male.int8.onnx`` (Session 5: trained on our M2 voice, with a fixed
+  output EQ built in), for the female voice apptor's ``apptor-vocos-de.int8.onnx``.
 
 It loads our trained model ``models/tiny_kundenservice/tiny_kundenservice.onnx`` + ``.json``
 (Session 3 export, mode ``model``). If that file is missing it falls back to the released
@@ -243,6 +245,9 @@ class PiperBaselineEngine:
 
 TINY_VOICES = {"male": "M2", "female": "F2"}
 TINY_SENTENCE_GAP_S = 0.12
+# Per-voice Vocos filter (Session 5). apptor's filter left our male voice buzzy, so the male voice
+# uses the filter fine-tuned on it; the female voice keeps apptor's (judged fine in the listening test).
+TINY_VOCOS_FILES = {"male": TINY_DIR / "tiny_kundenservice_vocos_male.int8.onnx"}
 
 
 def _load_apptor_frontend(upstream_dir: Path):
@@ -288,32 +293,45 @@ class TinyKundenserviceEngine:
         opts = make_session_options(num_threads)
         self.tts = onnxruntime.InferenceSession(str(self.model_path), sess_options=opts,
                                                 providers=["CPUExecutionProvider"])
-        vocos_path = upstream_dir / "apptor-vocos-de.int8.onnx"
-        self.vocos = None
-        self.vocos_path = vocos_path if vocos_path.exists() else None
-        if self.vocos_path:
-            self.vocos = onnxruntime.InferenceSession(str(vocos_path), sess_options=opts,
-                                                      providers=["CPUExecutionProvider"])
+        # Vocos filter per voice: our fine-tuned file where it exists (only with our model, it was
+        # trained on our model's output), otherwise apptor's.
+        apptor_vocos = upstream_dir / "apptor-vocos-de.int8.onnx"
+        self.vocos_paths: dict[str, Path] = {}
+        for style in TINY_VOICES:
+            own = TINY_VOCOS_FILES.get(style)
+            path = own if (self.mode == "model" and own is not None and own.exists()) else apptor_vocos
+            if path.exists():
+                self.vocos_paths[style] = path
+        sessions: dict[Path, object] = {}
+        for path in set(self.vocos_paths.values()):
+            sessions[path] = onnxruntime.InferenceSession(str(path), sess_options=opts,
+                                                          providers=["CPUExecutionProvider"])
+        self.vocos = {style: sessions[path] for style, path in self.vocos_paths.items()}
+        if self.vocos:
             self.kernels = speak.vocos_kernels()
-        self.vocos_default = vocos_default and self.vocos is not None
+        self.vocos_default = vocos_default and bool(self.vocos)
 
         self._tts_mb = file_size_mb(self.model_path, ndigits=None)  # exact; rounded once in size_mb
-        self._vocos_mb = file_size_mb(self.vocos_path, ndigits=None) if self.vocos_path else 0.0
+        self._vocos_mb = {s: file_size_mb(p, ndigits=None) for s, p in self.vocos_paths.items()}
         self.frontend_size_mb = file_size_mb(self.g2p_path)
-        _LOGGER.info("Loaded Tiny engine (%s): %s %.1f MB, Vocos %.1f MB, G2P %.1f MB",
-                     self.mode, self.model_path.name, self._tts_mb, self._vocos_mb, self.frontend_size_mb)
+        _LOGGER.info("Loaded Tiny engine (%s): %s %.1f MB, Vocos %s, G2P %.1f MB",
+                     self.mode, self.model_path.name, self._tts_mb,
+                     {s: f"{p.name} {self._vocos_mb[s]:.1f} MB" for s, p in self.vocos_paths.items()},
+                     self.frontend_size_mb)
         self.warmup()
 
     @property
     def vocos_available(self) -> bool:
-        return self.vocos is not None
+        return bool(self.vocos)
 
-    def _use_vocos(self, vocos: Optional[bool]) -> bool:
-        return self.vocos_default if vocos is None else (bool(vocos) and self.vocos is not None)
+    def _use_vocos(self, vocos: Optional[bool], style: str = "male") -> bool:
+        if style not in self.vocos:
+            return False
+        return self.vocos_default if vocos is None else bool(vocos)
 
     def size_mb(self, style: str = "male", vocos: Optional[bool] = None) -> float:
-        """Measured size of the synthesis weights used (TTS model, plus Vocos when on)."""
-        return round(self._tts_mb + (self._vocos_mb if self._use_vocos(vocos) else 0.0), 1)
+        """Measured size of the synthesis weights used (TTS model, plus that voice's Vocos when on)."""
+        return round(self._tts_mb + (self._vocos_mb[style] if self._use_vocos(vocos, style) else 0.0), 1)
 
     def voice_name(self, style: str = "male") -> str:
         return f"{self.model_path.stem} {TINY_VOICES.get(style, 'M2')}"
@@ -321,7 +339,7 @@ class TinyKundenserviceEngine:
     def warmup(self) -> None:
         for style in TINY_VOICES:
             self.synthesize("Hallo, guten Tag.", style, vocos=False)
-            if self.vocos is not None:
+            if style in self.vocos:
                 self.synthesize("Hallo, guten Tag.", style, vocos=True)
 
     def _pieces(self, text: str):
@@ -344,7 +362,8 @@ class TinyKundenserviceEngine:
                 yield from self._pieces(part)
 
     def synthesize(self, text: str, voice: str = "male", vocos: Optional[bool] = None) -> SynthesisResult:
-        use_vocos = self._use_vocos(vocos)
+        style = voice if voice in TINY_VOICES else "male"
+        use_vocos = self._use_vocos(vocos, style)
         sr = self.sample_rate
         t0 = time.perf_counter()
         normalized = normalize_de(text)
@@ -363,7 +382,7 @@ class TinyKundenserviceEngine:
             t1 = time.perf_counter()
             audio = self.tts.run(["audio"], feeds)[0][0].astype(np.float32)
             if use_vocos:
-                y = self.vocos.run(None, {"audio": audio[None], **self.kernels})[0][0]
+                y = self.vocos[style].run(None, {"audio": audio[None], **self.kernels})[0][0]
                 audio = y[: len(audio)]
             inference_ms += (time.perf_counter() - t1) * 1000
             audio = self._trim_tail(audio, sr)
