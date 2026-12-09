@@ -42,6 +42,13 @@
     .eye, .card, .eq i { transition: none !important; }
     .spinner { animation-duration: 2s; }
   }
+  /* CC captions: words already spoken, the current word, and words still to come. */
+  .cc .ccw { color: #6f757e; border-radius: 4px; padding: 1px 2px; margin: 0 -1px; transition: color .12s, background-color .12s; }
+  .cc .ccw.said { color: #a3a8b0; }
+  .card[data-model="baseline"] .cc .ccw.now { color: #0f1115; background: #a9c3de; }
+  .card[data-model="tiny"] .cc .ccw.now { color: #0f1115; background: #e48a62; }
+  body[data-cc="off"] .cc { display: none; }
+  @media (prefers-reduced-motion: reduce) { .cc .ccw { transition: none; } }
 </style>
 </head>
 <body class="min-h-screen bg-ink-900 font-sans text-[15px] leading-relaxed text-paper">
@@ -71,6 +78,11 @@
           <svg viewBox="0 0 16 16" class="h-4 w-4" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
+      <button type="button" id="ccToggle" aria-pressed="true" aria-label="Untertitel (CC)" title="Untertitel ein/aus"
+        class="inline-flex h-[42px] items-center justify-center gap-2 rounded-full max-sm:absolute max-sm:right-4 max-sm:top-5 max-sm:w-[42px] max-sm:px-0 border border-ink-600 bg-ink-800 px-3.5 text-[13px] font-medium text-paper-faint transition hover:text-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-piper aria-pressed:text-paper">
+        <span class="rounded-[4px] border border-current px-1 font-mono text-[10.5px] font-semibold leading-[15px]" aria-hidden="true">CC</span>
+        <span class="hidden sm:inline">Untertitel</span>
+      </button>
     </div>
   </header>
 
@@ -133,6 +145,8 @@
     </div>
 
     <div class="eq mt-5 flex h-11 w-full max-w-[240px] items-end justify-center gap-[4px]" aria-hidden="true"></div>
+
+    <p class="cc mt-4 min-h-[2.9rem] w-full max-w-[380px] text-balance text-center text-[14.5px] font-medium leading-[1.45rem]" data-cc aria-live="polite"></p>
 
     <button type="button" data-play
       class="mt-4 inline-flex items-center gap-2 rounded-full border border-ink-600 bg-ink-700 px-5 py-2 text-sm font-semibold transition hover:border-ink-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-60">
@@ -318,9 +332,11 @@
   async function play(model) {
     const audioCtx = ensureCtx();
     stopCurrent();
+    const ccTokens = prepareCaptions(currentText()); // runs while the audio is synthesized
     const buf = await synthesize(model);
     if (!buf) return;
     const audio = await audioCtx.decodeAudioData(buf);
+    const ccPlan = buildCaptionPlan(await ccTokens, audio);
     stopCurrent();
     const source = audioCtx.createBufferSource();
     source.buffer = audio;
@@ -335,6 +351,7 @@
         if (current?.source === source) { cards[model].dataset.speaking = "false"; current = null; }
         resolve();
       };
+      if (ccPlan) cc.plans.set(source, { ...ccPlan, t0: audioCtx.currentTime });
       source.start();
     });
   }
@@ -384,6 +401,178 @@
     }
     setTimeout(blink, 2800 + Math.random() * 2600);
   })();
+
+  // ---------- CC captions ----------
+  // The words are shown as typed (e.g. "14,90 €"), not in the spoken form. Timing comes from the
+  // audio itself: each word gets a share of the voiced time based on how many syllables it is
+  // spoken with, and sentence and comma boundaries are pinned to the real pauses in the audio.
+  const cc = { on: localStorage.getItem("tks-cc") !== "off", plans: new WeakMap(), shown: {}, lastActive: {} };
+  const ccWeightCache = new Map();
+  const SYMBOL_SYLLABLES = { "€": 2, "$": 2, "%": 2, "&": 1, "+": 1, "–": 0, "-": 0 };
+
+  const syllableCount = (s) => (s.toLowerCase().match(/[aeiouyäöü]+/g) || []).length;
+
+  async function spokenSyllables(token) {
+    const core = token.replace(/^[„“"»«‚‘'(\[]+/, "").replace(/[)\]“”"»«‘’',;:!?…]+$/, "").replace(/\.$/, "");
+    if (!core) return 0;
+    if (core in SYMBOL_SYLLABLES) return SYMBOL_SYLLABLES[core];
+    if (/^[A-Za-zÄÖÜäöüß]+(-[A-Za-zÄÖÜäöüß]+)*$/.test(core)) return Math.max(1, syllableCount(core));
+    // Numbers, prices, codes, e-mails: ask the server's normalizer how the token is spoken.
+    if (!ccWeightCache.has(core)) {
+      ccWeightCache.set(core, fetch(`/api/normalize?text=${encodeURIComponent(core)}`)
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((j) => Math.max(1, syllableCount(j.normalized)))
+        .catch(() => Math.max(1, Math.ceil(core.length / 2))));
+    }
+    return ccWeightCache.get(core);
+  }
+
+  const ABBREV = /^(z|B|Nr|ca|bzw|usw|ggf|inkl|zzgl|evtl|Str|Tel|Hr|Fr|Dr|u|a|d|h|s|o)\.$/;
+  async function prepareCaptions(text) {
+    try {
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      const weights = await Promise.all(words.map(spokenSyllables));
+      const tokens = words.map((t, i) => {
+        const next = words[i + 1];
+        let pause = null;
+        if (/[.!?…]["“”»«)]*$/.test(t) && !ABBREV.test(t) && (!next || /^[„"»«(]?[A-ZÄÖÜ0-9]/.test(next))) pause = "end";
+        else if (/[,;:–]["“”»«)]*$/.test(t) || next === "–") pause = "comma";
+        return { text: t, w: weights[i], pause };
+      });
+      // Caption lines: a new line after each sentence, and long sentences split at commas.
+      let chunk = 0, chars = 0;
+      for (const tok of tokens) {
+        tok.chunk = chunk;
+        chars += tok.text.length + 1;
+        if (tok.pause === "end" || (tok.pause === "comma" && chars > 40) || chars > 62) { chunk++; chars = 0; }
+      }
+      return tokens;
+    } catch { return null; }
+  }
+
+  // Voiced region and pauses of the decoded audio, from the RMS of 10 ms frames.
+  function findPauses(audio) {
+    const data = audio.getChannelData(0), hop = Math.round(audio.sampleRate * 0.01);
+    const n = Math.floor(data.length / hop), rms = new Float32Array(n);
+    let peak = 0;
+    for (let f = 0; f < n; f++) {
+      let s = 0;
+      for (let i = f * hop; i < (f + 1) * hop; i++) s += data[i] * data[i];
+      rms[f] = Math.sqrt(s / hop);
+      peak = Math.max(peak, rms[f]);
+    }
+    const silent = (f) => rms[f] < Math.max(0.004, peak * 0.06);
+    let first = 0, last = n - 1;
+    while (first < n && silent(first)) first++;
+    while (last > first && silent(last)) last--;
+    const pauses = [];
+    for (let f = first, run = -1; f <= last; f++) {
+      if (silent(f)) { if (run < 0) run = f; }
+      else if (run >= 0) { if (f - run >= 8) pauses.push({ start: run / 100, end: f / 100 }); run = -1; }
+    }
+    return { start: first / 100, end: (last + 1) / 100, pauses };
+  }
+
+  function buildCaptionPlan(tokens, audio) {
+    try {
+      if (!tokens?.length) return null;
+      const { start, end, pauses } = findPauses(audio);
+      const PAUSE_UNITS = { end: 2.5, comma: 1.2 };
+      const units = tokens.reduce((s, t, i) => s + t.w + (t.pause && i < tokens.length - 1 ? PAUSE_UNITS[t.pause] : 0), 0);
+      const sec = (end - start) / Math.max(1, units);
+      // First guess: share the voiced time out by syllables.
+      let t = start;
+      const guess = tokens.map((tok, i) => {
+        const g = { s: t, e: t + tok.w * sec };
+        t = g.e + (tok.pause && i < tokens.length - 1 ? PAUSE_UNITS[tok.pause] * sec : 0);
+        return g;
+      });
+      // Pin each punctuation boundary to the nearest real pause, in order, then stretch the
+      // words between pinned points to fit (piecewise linear from guessed to real time).
+      const map = [[start, start]];
+      let used = -1;
+      tokens.forEach((tok, i) => {
+        if (!tok.pause || i === tokens.length - 1) return;
+        const gs = guess[i].e, ge = guess[i + 1].s, centre = (gs + ge) / 2;
+        const minLen = tok.pause === "end" ? 0.12 : 0.08, tol = Math.max(0.4, (end - start) * 0.12);
+        let best = -1;
+        for (let p = used + 1; p < pauses.length; p++) {
+          const pz = pauses[p];
+          if (pz.end - pz.start < minLen || pz.start <= map[map.length - 1][1]) continue;
+          const d = Math.abs((pz.start + pz.end) / 2 - centre);
+          if (d < tol && (best < 0 || d < Math.abs((pauses[best].start + pauses[best].end) / 2 - centre))) best = p;
+        }
+        if (best >= 0 && gs > map[map.length - 1][0]) {
+          map.push([gs, pauses[best].start], [ge, pauses[best].end]);
+          used = best;
+        }
+      });
+      map.push([Math.max(end, map[map.length - 1][0] + 1e-3), Math.max(end, map[map.length - 1][1] + 1e-3)]);
+      const remap = (x) => {
+        for (let k = 1; k < map.length; k++) {
+          const [g0, r0] = map[k - 1], [g1, r1] = map[k];
+          if (x <= g1) return r0 + ((x - g0) / Math.max(1e-6, g1 - g0)) * (r1 - r0);
+        }
+        return map[map.length - 1][1];
+      };
+      return { tokens: tokens.map((tok, i) => ({ ...tok, s: remap(guess[i].s), e: remap(guess[i].e) })) };
+    } catch { return null; }
+  }
+
+  function renderCaption(model, plan, now) {
+    const el = $("[data-cc]", cards[model]);
+    if (!plan) { if (cc.shown[model]) { el.replaceChildren(); cc.shown[model] = null; } return; }
+    const toks = plan.tokens;
+    let cur = -1;
+    for (let i = 0; i < toks.length; i++) if (toks[i].s <= now + 0.08) cur = i; // small lead: the eye reads slightly ahead of the ear
+    const spoken = cur >= 0 && now <= toks[cur].e + 0.25 ? cur : -1;
+    const chunk = toks[Math.max(0, cur)].chunk;
+    const key = `${chunk}|${toks.length}|${toks[0].text}`;
+    if (cc.shown[model]?.key !== key) {
+      el.replaceChildren();
+      toks.forEach((tok, i) => {
+        if (tok.chunk !== chunk) return;
+        if (el.childNodes.length) el.append(" ");
+        const w = document.createElement("span");
+        w.className = "ccw";
+        w.dataset.i = i;
+        w.textContent = tok.text;
+        el.append(w);
+      });
+      cc.shown[model] = { key, cur: null };
+    }
+    if (cc.shown[model].cur === `${cur}|${spoken}`) return;
+    cc.shown[model].cur = `${cur}|${spoken}`;
+    el.querySelectorAll(".ccw").forEach((w) => {
+      const i = Number(w.dataset.i);
+      w.classList.toggle("now", i === spoken);
+      w.classList.toggle("said", i <= cur && i !== spoken);
+    });
+  }
+
+  function ccFrame() {
+    const nowMs = performance.now();
+    for (const model of Object.keys(cards)) {
+      const plan = cc.on && current?.model === model ? cc.plans.get(current.source) : null;
+      if (plan) {
+        cc.lastActive[model] = nowMs;
+        renderCaption(model, plan, ctx.currentTime - plan.t0);
+      } else if (!cc.on || nowMs - (cc.lastActive[model] || 0) > 1500) {
+        renderCaption(model, null); // keep the last line on screen briefly after the audio ends
+      }
+    }
+    requestAnimationFrame(ccFrame);
+  }
+  requestAnimationFrame(ccFrame);
+
+  function setCaptions(on) {
+    cc.on = on;
+    document.body.dataset.cc = on ? "on" : "off";
+    $("#ccToggle").setAttribute("aria-pressed", String(on));
+    try { localStorage.setItem("tks-cc", on ? "on" : "off"); } catch {}
+  }
+  $("#ccToggle").addEventListener("click", () => setCaptions(!cc.on));
+  setCaptions(cc.on);
 
   // ---------- Events ----------
   let busy = false;
