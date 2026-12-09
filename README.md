@@ -37,7 +37,7 @@ It also handles dates, ordinals, percentages, abbreviations such as *z. B.* and 
 
 ## Demo
 
-https://github.com/user-attachments/assets/9fe87a6d-a5ab-408d-b624-876dac0a99a4
+https://github.com/user-attachments/assets/8d1085da-f68d-4e9a-89d9-92101b40b548
 
 Turn the sound on. Piper (left) and Tiny-Kundenservice DE (right) read the same customer-service sentences, one
 after the other. At the end I type a sentence with an order number and a price. The numbers under each avatar are
