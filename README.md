@@ -37,14 +37,14 @@ It also handles dates, ordinals, percentages, abbreviations such as *z. B.* and 
 
 ## Demo
 
-[![Piper and Tiny-Kundenservice DE reading the same customer-service sentences](docs/demo.gif)](docs/demo.mp4)
+https://github.com/user-attachments/assets/9fe87a6d-a5ab-408d-b624-876dac0a99a4
 
-The GIF is silent. **[Watch the 45-second version with sound (MP4)](docs/demo.mp4).**
+Turn the sound on. Piper (left) and Tiny-Kundenservice DE (right) read the same customer-service sentences, one
+after the other. At the end I type a sentence with an order number and a price. The numbers under each avatar are
+real timings from that request, recorded on a laptop CPU (Ryzen 7 7435HS, 4 threads, on battery).
 
-It was recorded from the comparison app on a laptop CPU (Ryzen 7 7435HS, 4 threads, on battery). Piper and Tiny
-read two preset sentences side by side, followed by a typed sentence with an order number and a price. The
-timings under each avatar are measured live for that request. To record it again, start the server and run
-`scripts/record_demo_video.py`.
+To record it again, start the server and run `scripts/record_demo_video.py`. The video file is also in the repo
+at [`docs/demo.mp4`](docs/demo.mp4).
 
 ## Benchmarks
 
