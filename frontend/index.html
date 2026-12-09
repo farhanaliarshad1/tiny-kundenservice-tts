@@ -43,10 +43,11 @@
     .spinner { animation-duration: 2s; }
   }
   /* CC captions: words already spoken, the current word, and words still to come. */
-  .cc .ccw { color: #6f757e; border-radius: 4px; padding: 1px 2px; margin: 0 -1px; transition: color .12s, background-color .12s; }
-  .cc .ccw.said { color: #a3a8b0; }
+  .cc .ccw { color: #8b919a; border-radius: 4px; padding: 1px 2px; margin: 0 -1px; transition: color .12s, background-color .12s; }
+  .cc .ccw.said { color: #ecebe6; }
   .card[data-model="baseline"] .cc .ccw.now { color: #0f1115; background: #a9c3de; }
   .card[data-model="tiny"] .cc .ccw.now { color: #0f1115; background: #e48a62; }
+  .cc:not(:empty) { background: rgb(6 7 9 / .72); box-shadow: inset 0 0 0 1px #2a2f37; }
   body[data-cc="off"] .cc { display: none; }
   @media (prefers-reduced-motion: reduce) { .cc .ccw { transition: none; } }
 </style>
@@ -147,7 +148,7 @@
     <div class="eq mt-5 flex h-11 w-full max-w-[240px] items-end justify-center gap-[4px]" aria-hidden="true"></div>
 
     <!-- translate="no": captions must show what the voice actually says (German), even when the browser translates the page. -->
-    <p class="cc notranslate mt-4 min-h-[2.9rem] w-full max-w-[380px] text-balance text-center text-[14.5px] font-medium leading-[1.45rem]" data-cc aria-live="polite" lang="de" translate="no"></p>
+    <p class="cc notranslate mt-4 min-h-[4.1rem] w-full max-w-[420px] text-balance rounded-xl px-3 py-2 text-center text-[16px] font-semibold leading-[1.55rem] sm:text-[18px] sm:leading-[1.7rem]" data-cc aria-live="polite" lang="de" translate="no"></p>
 
     <button type="button" data-play
       class="mt-4 inline-flex items-center gap-2 rounded-full border border-ink-600 bg-ink-700 px-5 py-2 text-sm font-semibold transition hover:border-ink-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default disabled:opacity-60">
