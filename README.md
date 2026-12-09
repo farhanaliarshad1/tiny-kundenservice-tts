@@ -43,6 +43,9 @@ Turn the sound on. Piper (left) and Tiny-Kundenservice DE (right) read the same 
 after the other. At the end I type a sentence with an order number and a price. The numbers under each avatar are
 real timings from that request, recorded on a laptop CPU (Ryzen 7 7435HS, 4 threads, on battery).
 
+You can also watch it on the [project page](https://tiny-kundenservice-de.vercel.app), together with short
+audio samples of both voices.
+
 To record it again, start the server and run `scripts/record_demo_video.py`. The video file is also in the repo
 at [`docs/demo.mp4`](docs/demo.mp4).
 
